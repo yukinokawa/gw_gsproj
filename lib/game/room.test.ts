@@ -67,10 +67,23 @@ test("카드를 다시 뽑고 방을 열면 방장의 카드만 바뀌고 목록
 });
 
 test("빠르게 연달아 눌러도 한 명도 빠지지 않는다", async () => {
-  const play = createSession(memoryStore());
+  const { play } = createSession(memoryStore());
   play(() => open());
   const results = await Promise.all(
     [1, 2, 3].map(() => play((match) => addExample(match!, readings))),
   );
   assert.deepEqual(results.map((match) => match.players.length), [2, 3, 4]);
+});
+
+test("새 판을 시작하면 지난 판의 참가자가 남지 않는다", async () => {
+  const { play, reset } = createSession(memoryStore());
+  const old = await play(() => fill(open(), 3));
+  await reset();
+  const match = await play((saved) => {
+    assert.equal(saved, null);
+    return openRoom(saved, drawCard("영의정", readings));
+  });
+  assert.deepEqual(names(match), ["영의정"]);
+  assert.notEqual(match.game.id, old.game.id);
+  assert.equal(match.game.demo, false);
 });

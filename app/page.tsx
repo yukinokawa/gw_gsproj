@@ -16,7 +16,7 @@ import { Form, Card } from "./cards";
 import { Board, Lobby } from "./board";
 import { First, Duel, Final } from "./results";
 
-const play = createSession(memoryStore());
+const { play, reset } = createSession(memoryStore());
 
 function Home({ go }: { go: Go }) {
   return (
@@ -148,7 +148,20 @@ export default function Page() {
       case "first":
         return match && <First go={go} match={match} />;
       case "final":
-        return match && <Final match={match} />;
+        return (
+          match && (
+            <Final
+              match={match}
+              restart={async () => {
+                await reset();
+                show(null);
+                keep(null);
+                rename("");
+                go("form");
+              }}
+            />
+          )
+        );
       case "duel":
         return match && <Duel go={go} match={match} />;
     }

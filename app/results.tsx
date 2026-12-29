@@ -213,7 +213,13 @@ function clock(at: number) {
     .map((part) => String(part).padStart(2, "0"))
     .join(":");
 }
-export function Final({ match }: { match: Match }) {
+export function Final({
+  match,
+  restart,
+}: {
+  match: Match;
+  restart: () => void;
+}) {
   const { winner, longest, neverFell, timeline, nameOf, unused } =
     finalResult(match);
   const started = new Date(match.game.startedAt!),
@@ -279,8 +285,15 @@ export function Final({ match }: { match: Match }) {
           {unused.more > 0 && ` ${c.besides} ${unused.more}명`}: {c.unused}
         </p>
       )}
-      {/* "새 판 시작"은 1-8에서 붙인다 */}
-      <p className="note">{c.capture}</p>
+      <footer>
+        {/* 예시 친구가 있던 판만 바로 다시 시작한다. 실제 판의 잠금은 5-7에서 만든다 */}
+        {match.game.demo && (
+          <button className="primary" onClick={restart}>
+            {c.new}
+          </button>
+        )}
+        <p className="note mt-2">{c.capture}</p>
+      </footer>
     </div>
   );
 }
