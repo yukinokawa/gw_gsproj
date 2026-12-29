@@ -4,6 +4,7 @@ import { coupLines, readings } from "../../app/copy.ts";
 import { boardOf } from "./board.ts";
 import { drawCard, kinds } from "./cards.ts";
 import { coup, firstDuel, lastCoup, luckLevel, startGame } from "./duel.ts";
+import { pardon } from "./pardon.ts";
 import { addExample, openRoom } from "./room.ts";
 
 /** 방장은 15점(활짝 웃음, 턱 괴기, 이불). 뒤로 밥도둑 12점, 읽씹러 11점, 지각왕 10점... */
@@ -136,4 +137,22 @@ test("준비된 도발과 속보는 30자 이내다", () => {
   for (const kind of kinds)
     for (const line of Object.values(coupLines[kind]))
       assert.ok(line.length > 0 && line.length <= 30, line);
+});
+
+test("사면하면 귀양지에서 구경꾼으로 가고 역모는 다시 쓸 수 없다", () => {
+  const before = reigned();
+  const [host, rice, reader] = before.players;
+  const lost = coup(before, rice.id, 1, lucks(1, 20));
+  const match = pardon(lost, rice.id, 2);
+  const board = boardOf(match);
+  assert.equal(board.exiles.length, 0);
+  assert.deepEqual(board.watchers.map((p) => [p.id, p.wasKing]), [[rice.id, false]]);
+  assert.equal(board.king.id, host.id);
+  assert.equal(board.kingSince, 0);
+  const last = match.events[match.events.length - 1];
+  assert.deepEqual([last.type, last.at, last.playerIds], ["pardoned", 2, [rice.id]]);
+  assert.equal(coup(match, rice.id, 3), match);
+  // 귀양 간 사람이 아니면 바뀌지 않는다
+  for (const { id } of [host, rice, reader])
+    assert.equal(pardon(match, id, 3), match);
 });

@@ -3,6 +3,7 @@ import { useState, useCallback } from "react";
 import { IdCard } from "lucide-react";
 import { drawCard } from "@/lib/game/cards";
 import { coup, startGame } from "@/lib/game/duel";
+import { pardon } from "@/lib/game/pardon";
 import { addExample, openRoom, removePlayer } from "@/lib/game/room";
 import { createSession } from "@/lib/game/session";
 import { memoryStore } from "@/lib/game/store";
@@ -134,6 +135,9 @@ export default function Page() {
                 show(await play((match) => coup(match!, id, now)));
                 go("duel");
               }}
+              pardon={async (id) =>
+                show(await play((match) => pardon(match!, id, Date.now())))
+              }
             />
           )
         );

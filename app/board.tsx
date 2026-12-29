@@ -126,14 +126,22 @@ export function Board({
   go,
   match,
   coup,
+  pardon,
 }: {
   go: Go;
   match: Match;
   coup: (challengerId: string) => void;
+  pardon: (playerId: string) => void;
 }) {
   const { king: ruler, kingSince, challengers, watchers, exiles } =
     boardOf(match);
-  const [modal, show] = useState<Player | "end" | null>(null);
+  const [modal, show] = useState<Player | "end" | null>(null),
+    [thanks, thank] = useState(0); // 사면한 횟수. 0이면 인사말이 없다
+  useEffect(() => {
+    if (!thanks) return;
+    const t = setTimeout(() => thank(0), 2300);
+    return () => clearTimeout(t);
+  }, [thanks]);
   return (
     <div className="screen board">
       <section className="scene">
@@ -190,7 +198,6 @@ export function Board({
         <h3>
           {c.island} {exiles.length}
         </h3>
-        {/* "사면" 버튼은 1-6에서 붙인다 */}
         {exiles.map((player) => (
           <div className="row py-2" key={player.id}>
             <Art size={15}>{island}</Art>
@@ -198,6 +205,16 @@ export function Board({
               {player.name}
               <p className="note">{c.wifi}</p>
             </div>
+            <button
+              className="mini"
+              aria-label={`${player.name} ${c.free}`}
+              onClick={() => {
+                pardon(player.id);
+                thank(thanks + 1);
+              }}
+            >
+              {c.free}
+            </button>
           </div>
         ))}
       </section>
@@ -209,6 +226,11 @@ export function Board({
           {c.end}
         </button>
       </footer>
+      {thanks > 0 && (
+        <p className="toast" role="status">
+          {c.thanks}
+        </p>
+      )}
       {modal && (
         <Confirm
           about={modal}

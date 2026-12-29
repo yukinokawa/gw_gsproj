@@ -448,6 +448,7 @@
   min-height: 58px;
 }
 .toast {
+  pointer-events: none;
   position: fixed;
   bottom: 15%;
   padding: 12px;
