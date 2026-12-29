@@ -7,7 +7,8 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node --test"
+    "test": "node --test",
+    "check:gemini": "node --env-file=.env scripts/gemini-check.ts"
   },
   "dependencies": {
     "@base-ui/react": "^1.5.0",
