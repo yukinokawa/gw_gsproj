@@ -7,6 +7,7 @@
 | [PRD.md](PRD.md) | 기능(F-01~F-29), 수용 기준, 규칙, 확정한 값. **내용이 서로 다르면 PRD를 따른다** |
 | [MVP_PLAN.md](MVP_PLAN.md) | MVP 기획서. 배경, 게임 규칙, 만들 범위와 순서, 완성 기준. PRD에 맞춰 고친 곳은 PRD 부록 A에 있다 |
 | [SCREEN_SPEC.md](SCREEN_SPEC.md) | 화면기획서. 화면 구성과 문구. PRD에 맞춰 고친 곳은 PRD 부록 A에 있다 |
+| [DEV_PLAN.md](DEV_PLAN.md) | 개발 계획. 스프린트와 페이즈 순서, 눈으로 확인하는 방법, 완료 체크 |
 | [logs/](logs/) | 날짜별 작업 로그 |
 
 ## 관리 규칙
