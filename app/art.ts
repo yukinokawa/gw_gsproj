@@ -58,3 +58,8 @@ export const king = (kind?: Kind) =>
    \   ${kind ? " " : "o"}   /
   __|-----|__
  /  | KING |  \ `.trimEnd();
+
+/** 귀양지의 섬 */
+export const island = String.raw`   ( T_T )
+~~/_______\~~
+ ~~~  ~~~~`;

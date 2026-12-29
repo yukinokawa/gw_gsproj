@@ -7,7 +7,6 @@ export type Screen =
   | "room"
   | "first"
   | "board"
-  | "host"
   | "ghost"
   | "final";
 export type Go = (screen: Screen) => void;
@@ -55,11 +54,10 @@ export const c = {
   few: "3명부터 시작할 수 있어요. 둘이서는 그냥 말다툼이오",
   full: "자리가 다 찼어요. 다 왔으면 직접 눌러 주세요",
   hint: "이 중에 왕이 있다. 역적도 있다.",
-  clock: "밤 12시까지",
-  mood: "슬슬 눈치 싸움",
   score: "카드 점수",
-  reign: "즉위 15분째. 킹받는 중",
-  menu: "짐이 곧 메뉴다",
+  enthroned: "방금 즉위. 킹받는 중",
+  reign: "즉위",
+  reigning: "째. 킹받는 중",
   challenge: "도전자",
   point: "점",
   coup: "역모",
@@ -70,7 +68,6 @@ export const c = {
   wifi: "와이파이 안 터짐",
   free: "사면",
   news: "[속보]",
-  flash: "방금: 읽씹러 5시간 20분 천하 종료",
   end: "지금 끝내기",
   endQ: "지금 게임을 끝낼까요?",
   thanks: "전하의 은혜가 하해와 같사옵니다",

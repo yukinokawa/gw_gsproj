@@ -1,7 +1,7 @@
 import type { Kind } from "@/lib/game/cards";
 import { arts } from "./art";
 
-// 게임판부터는 아직 시안이다. 1-4부터 실제 데이터로 바꾸면서 지운다.
+// 역모 네 컷과 최종 결과는 아직 시안이다. 1-5부터 실제 데이터로 바꾸면서 지운다.
 const person = (name: string, role: Kind, score: number) => ({
   name,
   role,
@@ -19,18 +19,8 @@ export const people = [
   person("야행성", "늦잠 자는 파발꾼", 5),
 ];
 export const faces = ["( -_-)", "( ._.)", "( ^o^)"];
-export const island = String.raw`   ( T_T )
-~~/_______\~~
- ~~~  ~~~~`;
-export const clock = "05:25:00";
 export const fights = {
-  host: {
-    a: [3, 13, 22],
-    b: [0, 2, 14],
-    won: true,
-    line: "밥도둑, 15분 천하로 막 내려",
-  },
-  ghost: { a: [4, 6, 14], b: [0, 9, 21], won: false },
+  ghost: { a: [4, 6, 14], b: [0, 9, 21], won: false, line: "" },
 } as const;
 export const timeline = [
     ["13:00", "읽씹러 첫 왕이 됨"],

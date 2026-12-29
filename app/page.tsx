@@ -124,7 +124,7 @@ export default function Page() {
           )
         );
       case "board":
-        return <Board go={go} />;
+        return match && <Board go={go} match={match} />;
       case "first":
         return match && <First go={go} match={match} />;
       case "final":

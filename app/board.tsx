@@ -4,10 +4,10 @@ import {
   MAX_PLAYERS,
   MIN_PLAYERS,
 } from "@/lib/game/room";
-import type { Match } from "@/lib/game/types";
-import { arts, king } from "./art";
+import { boardOf, duration } from "@/lib/game/board";
+import type { Match, Player } from "@/lib/game/types";
+import { arts, island, king } from "./art";
 import { c, type Go } from "./copy";
-import { people, clock, island } from "./mock";
 import { Art, Heading, Meter } from "./shared";
 export function Lobby({
   go,
@@ -71,7 +71,15 @@ export function Lobby({
     </div>
   );
 }
-function Confirm({ id, close, go }: { id: number; close: () => void; go: Go }) {
+function Confirm({
+  about,
+  close,
+  go,
+}: {
+  about: Player | "end";
+  close: () => void;
+  go: Go;
+}) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     ref.current?.showModal();
@@ -79,8 +87,8 @@ function Confirm({ id, close, go }: { id: number; close: () => void; go: Go }) {
   return (
     <dialog ref={ref} onCancel={close} aria-labelledby="question">
       <div className="stack">
-        <h2 id="question">{id < 0 ? c.endQ : people[id].name + c.confirm}</h2>
-        {id >= 0 && (
+        <h2 id="question">{about === "end" ? c.endQ : about.name + c.confirm}</h2>
+        {about !== "end" && (
           <>
             <p>{c.warning}</p>
             <Art size={25}>{String.raw`(>_<)9`}</Art>
@@ -89,113 +97,112 @@ function Confirm({ id, close, go }: { id: number; close: () => void; go: Go }) {
         )}
         <button
           className="primary"
-          onClick={() => go(id < 0 ? "final" : id === 3 ? "host" : "ghost")}
+          // 네 컷(1-5)과 최종 결과(1-7)는 아직 시안이다
+          onClick={() => go(about === "end" ? "final" : "ghost")}
         >
-          {id < 0 ? c.end : c.begin}
+          {about === "end" ? c.end : c.begin}
         </button>
         <button onClick={close}>{c.cancel}</button>
       </div>
     </dialog>
   );
 }
-export function Board({ go }: { go: Go }) {
-  const [modal, show] = useState<number | null>(null),
-    [free, pardon] = useState(false),
-    [toast, notify] = useState(false);
+/** 즉위한 뒤 지난 시간. 화면을 켜 두어도 바뀌도록 10초마다 다시 센다. */
+function Reign({ since }: { since: number }) {
+  const [now, tick] = useState(() => Date.now());
   useEffect(() => {
-    if (!toast) return;
-    const t = setTimeout(() => notify(false), 2300);
-    return () => clearTimeout(t);
-  }, [toast]);
+    const t = setInterval(() => tick(Date.now()), 10_000);
+    return () => clearInterval(t);
+  }, []);
+  const passed = now - since;
+  return (
+    <p>
+      {passed < 60_000
+        ? c.enthroned
+        : `${c.reign} ${duration(passed)}${c.reigning}`}
+    </p>
+  );
+}
+export function Board({ go, match }: { go: Go; match: Match }) {
+  const { king: ruler, kingSince, challengers, watchers, exiles } =
+    boardOf(match);
+  const [modal, show] = useState<Player | "end" | null>(null);
   return (
     <div className="screen board">
-      <div className="flex items-center justify-between border-b border-muted pb-3">
-        <b>
-          {c.clock} {clock}
-        </b>
-        <span className="note">{c.mood}</span>
-      </div>
       <section className="scene">
-        <div className="bubble">{c.menu}</div>
-        <Art size={19}>{king(people[0].role)}</Art>
-        <h1>{people[0].name}</h1>
+        <Art size={19} label={ruler.kind}>
+          {king(ruler.kind)}
+        </Art>
+        <h1>{ruler.name}</h1>
         <b>
-          {c.score} {people[0].score}
+          {c.score} {ruler.score}
         </b>
-        <p>{c.reign}</p>
+        <Reign since={kingSince} />
       </section>
       <section>
-        <h3>{c.challenge} 2</h3>
-        {[3, 4].map((i) => (
-          <div className="row" key={i}>
-            <Art label={people[i].role}>{people[i].face}</Art>
-            <b>{people[i].name}</b>
+        <h3>
+          {c.challenge} {challengers.length}
+        </h3>
+        {challengers.map((player) => (
+          <div className="row" key={player.id}>
+            <Art label={player.kind}>{arts[player.kind].face}</Art>
+            <b>{player.name}</b>
             <span>
-              {people[i].score}
+              {player.score}
               {c.point}
             </span>
-            <button className="mini" onClick={() => show(i)}>
-              {c.coup}
-            </button>
+            {!player.coupUsed && (
+              <button
+                className="mini"
+                aria-label={`${player.name} ${c.coup}`}
+                onClick={() => show(player)}
+              >
+                {c.coup}
+              </button>
+            )}
           </div>
         ))}
       </section>
       <section>
         <h3>
-          {c.watch} {free ? 2 : 1}
+          {c.watch} {watchers.length}
         </h3>
-        <div className="row">
-          <b>{people[1].name}</b>
-          <span className="note">{c.past}</span>
-          <span>“{c.old}”</span>
-        </div>
-        {free && (
-          <div className="row">
-            <Art>{people[2].face}</Art>
-            {people[2].name}
+        {watchers.map((player) => (
+          <div className="row" key={player.id}>
+            <Art label={player.kind}>{arts[player.kind].face}</Art>
+            <b>{player.name}</b>
+            {player.wasKing && (
+              <span className="ml-auto text-right">
+                <span className="note block">{c.past}</span>“{c.old}”
+              </span>
+            )}
           </div>
-        )}
+        ))}
       </section>
-      {!free && (
-        <section>
-          <h3>{c.island} 1</h3>
-          <div className="row py-2">
+      <section>
+        <h3>
+          {c.island} {exiles.length}
+        </h3>
+        {/* "사면" 버튼은 1-6에서 붙인다 */}
+        {exiles.map((player) => (
+          <div className="row py-2" key={player.id}>
             <Art size={15}>{island}</Art>
             <div>
-              {people[2].name}
+              {player.name}
               <p className="note">{c.wifi}</p>
             </div>
-            <button
-              className="mini"
-              onClick={() => {
-                pardon(true);
-                notify(true);
-              }}
-            >
-              {c.free}
-            </button>
           </div>
-        </section>
-      )}
+        ))}
+      </section>
       <footer>
-        <p className="border-y border-muted py-2 tracking-tight">
-          <b className="text-primary">{c.news}</b> {c.flash}
-        </p>
         <button
-          className="plain w-full note underline"
-          onClick={() => show(-1)}
+          className="plain note mx-auto underline"
+          onClick={() => show("end")}
         >
           {c.end}
         </button>
       </footer>
-      {toast && (
-        <p className="toast" role="status">
-          {c.thanks}
-        </p>
-      )}
-      {modal !== null && (
-        <Confirm id={modal} close={() => show(null)} go={go} />
-      )}
+      {modal && <Confirm about={modal} close={() => show(null)} go={go} />}
     </div>
   );
 }
