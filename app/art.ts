@@ -49,17 +49,20 @@ export const arts: Record<Kind, { face: string; art: string }> = {
   },
 };
 
-/** 왕관을 쓴 얼굴. 종류를 주지 않으면 화면 1의 왕이다. */
-export const king = (kind?: Kind) =>
+/** 왕관을 쓴 얼굴. 종류를 주지 않으면 화면 1의 왕이다. 가슴의 글자는 네 칸이다. */
+export const king = (kind?: Kind, chest = "KING") =>
   String.raw`     _   _
     ( \_/ )
    _|_____|_
   (  ${kind ? arts[kind].face.slice(1, -1) : "O   O"}  )
    \   ${kind ? " " : "o"}   /
   __|-----|__
- /  | KING |  \ `.trimEnd();
+ /  | ${chest} |  \ `.trimEnd();
 
 /** 귀양지의 섬 */
 export const island = String.raw`   ( T_T )
 ~~/_______\~~
  ~~~  ~~~~`;
+
+/** 화면 1에서 답글을 다는 신하들 */
+export const faces = ["( -_-)", "( ._.)", "( ^o^)"];

@@ -1,11 +1,10 @@
-import { useEffect, useState } from "react";
-import { LockKeyhole } from "lucide-react";
-import { duration } from "@/lib/game/board";
+import { Fragment, useEffect, useState } from "react";
+import { duration, fullDuration } from "@/lib/game/board";
 import { firstDuel, lastCoup, luckLevel } from "@/lib/game/duel";
+import { finalResult } from "@/lib/game/final";
 import type { Match, Player } from "@/lib/game/types";
 import { arts, island, king } from "./art";
 import { c, coupLines, type Go } from "./copy";
-import { longest, people, timeline } from "./mock";
 import { Art, Heading, Rule } from "./shared";
 
 function Return({ go }: { go: Go }) {
@@ -208,40 +207,80 @@ export function First({ go, match }: { go: Go; match: Match }) {
     </div>
   );
 }
-export function Final() {
+function clock(at: number) {
+  const time = new Date(at);
+  return [time.getHours(), time.getMinutes()]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
+}
+export function Final({ match }: { match: Match }) {
+  const { winner, longest, neverFell, timeline, nameOf, unused } =
+    finalResult(match);
+  const started = new Date(match.game.startedAt!),
+    alone = longest === winner,
+    last = timeline.events.length - 1;
   return (
     <div className="screen result">
-      <Heading>{c.final}</Heading>
+      <Heading>
+        {`${c.final} : ${started.getMonth() + 1}월 ${started.getDate()}일 편`}
+      </Heading>
       <section className="scene">
         <div className="bubble">{c.innocent}</div>
-        <Art size={19}>{king(people[3].role)}</Art>
+        <Art size={19} label={winner.player.kind}>
+          {king(winner.player.kind, "WIN ")}
+        </Art>
         <h2 className="mt-2">
-          {c.last} {people[3].name}
+          {c.last} {winner.player.name}
         </h2>
-        <p>{c.short}</p>
+        <p>
+          {neverFell
+            ? c.kept
+            : alone
+              ? c.hog
+              : `${duration(winner.time)} ${c.short}`}
+        </p>
+        {/* 승자가 가장 오래 왕이었으면 두 칸을 합친다 */}
+        {alone && (
+          <p>
+            <span className="note">{c.long}</span>{" "}
+            <b>{fullDuration(longest.time)}</b>
+          </p>
+        )}
       </section>
-      <section className="border-y border-border py-2">
-        <p className="note">{c.long}</p>
-        <h2>{longest}</h2>
-        <p>{c.nothing}</p>
-      </section>
+      {!alone && (
+        <section className="border-y border-border py-2">
+          <p className="note">{c.long}</p>
+          <h2>
+            {longest.player.name} {fullDuration(longest.time)}
+          </h2>
+          <p>{c.nothing}</p>
+        </section>
+      )}
       <section>
         <h3>{c.history}</h3>
-        {timeline.map(([time, event]) => (
-          <p key={time} className="mx-auto flex max-w-72 leading-8">
-            <b className="w-20 tabular-nums">{time}</b>
-            {event}
-          </p>
+        {timeline.events.map((event, i) => (
+          <Fragment key={event.id}>
+            {i === last && timeline.hidden > 0 && (
+              <p className="mx-auto max-w-72 pl-16 text-left leading-8">
+                {c.besides} {timeline.hidden}건
+              </p>
+            )}
+            <p className="mx-auto flex max-w-72 text-left leading-8">
+              <b className="w-16 shrink-0 tabular-nums">{clock(event.at)}</b>
+              {event.type !== "ended" && `${nameOf(event)} `}
+              {c.events[event.type]}
+            </p>
+          </Fragment>
         ))}
       </section>
-      <p className="note">{c.unused}</p>
-      <footer>
-        <button disabled>
-          <LockKeyhole size={16} />
-          {c.new}
-        </button>
-        <p className="mt-1 note">{c.tomorrow}</p>
-      </footer>
+      {unused.names.length > 0 && (
+        <p className="note">
+          {unused.names.join(", ")}
+          {unused.more > 0 && ` ${c.besides} ${unused.more}명`}: {c.unused}
+        </p>
+      )}
+      {/* "새 판 시작"은 1-8에서 붙인다 */}
+      <p className="note">{c.capture}</p>
     </div>
   );
 }

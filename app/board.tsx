@@ -123,15 +123,15 @@ function Reign({ since }: { since: number }) {
   );
 }
 export function Board({
-  go,
   match,
   coup,
   pardon,
+  end,
 }: {
-  go: Go;
   match: Match;
   coup: (challengerId: string) => void;
   pardon: (playerId: string) => void;
+  end: () => void;
 }) {
   const { king: ruler, kingSince, challengers, watchers, exiles } =
     boardOf(match);
@@ -235,8 +235,7 @@ export function Board({
         <Confirm
           about={modal}
           close={() => show(null)}
-          // 최종 결과(1-7)는 아직 시안이다
-          confirm={() => (modal === "end" ? go("final") : coup(modal.id))}
+          confirm={() => (modal === "end" ? end() : coup(modal.id))}
         />
       )}
     </div>

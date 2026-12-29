@@ -1,7 +1,7 @@
 import type { Match, PlayerState } from "./types.ts";
 
 /** 왕이 바뀐 사건들. 첫 번째 참가자 번호가 새 왕이다. */
-function crownings(match: Match) {
+export function crownings(match: Match) {
   return match.events.filter(
     ({ type }) => type === "crowned" || type === "coup-won",
   );
@@ -24,9 +24,16 @@ export function boardOf(match: Match) {
   };
 }
 
-/** 1시간이 넘으면 "N시간", 1분이 안 되면 "1분 미만" */
+/** 1시간이 넘으면 "N시간", 1분이 안 되면 "N초" */
 export function duration(ms: number) {
   const minutes = Math.floor(ms / 60_000);
-  if (minutes < 1) return "1분 미만";
+  if (minutes < 1) return `${Math.floor(ms / 1000)}초`;
   return minutes < 60 ? `${minutes}분` : `${Math.floor(minutes / 60)}시간`;
+}
+
+/** 시간과 분을 함께 쓴다. 예: 5시간 30분 */
+export function fullDuration(ms: number) {
+  const minutes = Math.floor(ms / 60_000) % 60;
+  const short = duration(ms);
+  return short.endsWith("시간") && minutes ? `${short} ${minutes}분` : short;
 }

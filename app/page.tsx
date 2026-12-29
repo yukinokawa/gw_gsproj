@@ -3,14 +3,14 @@ import { useState, useCallback } from "react";
 import { IdCard } from "lucide-react";
 import { drawCard } from "@/lib/game/cards";
 import { coup, startGame } from "@/lib/game/duel";
+import { endGame } from "@/lib/game/final";
 import { pardon } from "@/lib/game/pardon";
 import { addExample, openRoom, removePlayer } from "@/lib/game/room";
 import { createSession } from "@/lib/game/session";
 import { memoryStore } from "@/lib/game/store";
 import type { Card as CardData, Match } from "@/lib/game/types";
 import { c, readings, type Screen, type Go } from "./copy";
-import { king } from "./art";
-import { faces } from "./mock";
+import { faces, king } from "./art";
 import { Art, Rule } from "./shared";
 import { Form, Card } from "./cards";
 import { Board, Lobby } from "./board";
@@ -128,12 +128,16 @@ export default function Page() {
         return (
           match && (
             <Board
-              go={go}
               match={match}
               coup={async (id) => {
                 const now = Date.now(); // 역모 시각은 "역모 시작"을 누른 순간이다
                 show(await play((match) => coup(match!, id, now)));
                 go("duel");
+              }}
+              end={async () => {
+                const now = Date.now();
+                show(await play((match) => endGame(match!, now)));
+                go("final");
               }}
               pardon={async (id) =>
                 show(await play((match) => pardon(match!, id, Date.now())))
@@ -144,7 +148,7 @@ export default function Page() {
       case "first":
         return match && <First go={go} match={match} />;
       case "final":
-        return <Final />;
+        return match && <Final match={match} />;
       case "duel":
         return match && <Duel go={go} match={match} />;
     }
