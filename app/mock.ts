@@ -1,7 +1,7 @@
 import type { Kind } from "@/lib/game/cards";
 import { arts } from "./art";
 
-// 첫 대결부터는 아직 시안이다. 1-3부터 실제 데이터로 바꾸면서 지운다.
+// 게임판부터는 아직 시안이다. 1-4부터 실제 데이터로 바꾸면서 지운다.
 const person = (name: string, role: Kind, score: number) => ({
   name,
   role,
@@ -18,30 +18,11 @@ export const people = [
   person("새내기", "말만 앞선 선비", 6),
   person("야행성", "늦잠 자는 파발꾼", 5),
 ];
-export const king = (i?: number) =>
-  String.raw`     _   _
-    ( \_/ )
-   _|_____|_
-  (  ${i === undefined ? "O   O" : people[i].face.slice(1, -1)}  )
-   \   ${i === undefined ? "o" : " "}   /
-  __|-----|__
- /  | KING |  \ `.trimEnd();
 export const faces = ["( -_-)", "( ._.)", "( ^o^)"];
 export const island = String.raw`   ( T_T )
 ~~/_______\~~
  ~~~  ~~~~`;
-export const initial = [0, 1, 2, 3, 4],
-  clock = "05:25:00";
-export const ranks = [
-  [1, 18, 29],
-  [0, 14, 26],
-  [3, 15, 24],
-  [2, 7, 17],
-  [4, 3, 11],
-  [5, 3, 10],
-  [6, 2, 8],
-  [7, 1, 6],
-];
+export const clock = "05:25:00";
 export const fights = {
   host: {
     a: [3, 13, 22],

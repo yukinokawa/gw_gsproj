@@ -1,7 +1,10 @@
 import { useEffect, useState } from "react";
 import { LockKeyhole } from "lucide-react";
+import { firstDuel, luckLevel } from "@/lib/game/duel";
+import type { Match } from "@/lib/game/types";
+import { king } from "./art";
 import { c, type Go } from "./copy";
-import { fights, king, longest, people, ranks, timeline } from "./mock";
+import { fights, longest, people, timeline } from "./mock";
 import { Art, Heading, Rule } from "./shared";
 
 function Return({ go }: { go: Go }) {
@@ -31,7 +34,7 @@ function Fighter({
       <h2>{p.name}</h2>
       <div className="h-32 grid place-content-center">
         {royal ? (
-          <Art size={16}>{king(id)}</Art>
+          <Art size={16}>{king(p.role)}</Art>
         ) : (
           <Art size={17} label={p.role}>
             {p.art}
@@ -50,7 +53,7 @@ function Fighter({
           </b>
         </div>
         <div className="note">
-          {cut > 1 ? c.levels[luck <= 5 ? 0 : luck <= 15 ? 1 : 2] : " "}
+          {cut > 1 ? c.levels[luckLevel(luck)] : " "}
         </div>
       </div>
       <div
@@ -128,7 +131,8 @@ function MeterSteps({ cut }: { cut: number }) {
     </div>
   );
 }
-export function First({ go, ids }: { go: Go; ids: number[] }) {
+export function First({ go, match }: { go: Go; match: Match }) {
+  const { king: winner, rows, rerolls } = firstDuel(match);
   return (
     <div className="screen result">
       <div>
@@ -137,36 +141,45 @@ export function First({ go, ids }: { go: Go; ids: number[] }) {
         <Rule />
       </div>
       <div>
-        <Art size={18}>{king(1)}</Art>
+        <Art size={18}>{king(winner.kind)}</Art>
         <h2 className="mt-2">
-          {c.founder} {people[1].name}
+          {c.founder} {winner.name}
         </h2>
         <p>{c.reply}</p>
       </div>
+      {rerolls.length > 0 && (
+        <p>
+          <b>{c.tie}</b>
+          <br />
+          {c.reroll}{" "}
+          {rerolls.map((round) => round.join(` ${c.versus} `)).join(" → ")}
+        </p>
+      )}
       <table className="w-full bg-card">
         <thead>
           <tr>
             {[c.rank, c.name, c.base, c.luck, c.sum].map((s) => (
               <th key={s}>{s}</th>
             ))}
+            <th aria-hidden />
           </tr>
         </thead>
         <tbody>
-          {ranks
-            .filter(([id]) => ids.includes(id))
-            .map(([id, luck, total], i) => (
-              <tr key={id}>
-                <td>{i + 1}</td>
-                <td>{people[id].name}</td>
-                <td>{people[id].score}</td>
-                <td>
-                  +{luck} {luck <= 5 && c.levels[0]}
-                </td>
-                <td>
-                  <b>{total}</b>
-                </td>
-              </tr>
-            ))}
+          {rows.map(({ rank, player, luck, total, king }) => (
+            <tr key={player.id}>
+              <td>{rank}</td>
+              <td className="break-all">{player.name}</td>
+              <td>{player.score}</td>
+              <td>+{luck}</td>
+              <td>
+                <b>{total}</b>
+              </td>
+              <td className="whitespace-nowrap text-xs">
+                {king && <b className="text-primary">{c.crown} </b>}
+                {luckLevel(luck) !== 1 && c.levels[luckLevel(luck)]}
+              </td>
+            </tr>
+          ))}
         </tbody>
       </table>
       <p className="note text-balance">{c.timing}</p>
@@ -180,7 +193,7 @@ export function Final() {
       <Heading>{c.final}</Heading>
       <section className="scene">
         <div className="bubble">{c.innocent}</div>
-        <Art size={19}>{king(3)}</Art>
+        <Art size={19}>{king(people[3].role)}</Art>
         <h2 className="mt-2">
           {c.last} {people[3].name}
         </h2>

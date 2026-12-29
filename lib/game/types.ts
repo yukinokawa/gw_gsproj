@@ -35,13 +35,17 @@ export type Game = {
   kingId: string | null;
 };
 
+export type Luck = { playerId: string; luck: number };
+
 export type GameEvent = {
   id: string;
   gameId: string;
   at: number;
   type: "crowned" | "coup-won" | "coup-lost" | "pardoned" | "ended";
   playerIds: string[];
-  rolls: { playerId: string; luck: number; total: number }[];
+  rolls: (Luck & { total: number })[];
+  /** 첫 대결이 동점일 때 다시 뽑은 운. 한 번에 한 묶음이다 */
+  rerolls: Luck[][];
   line: string | null;
 };
 

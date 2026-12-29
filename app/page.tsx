@@ -2,12 +2,14 @@
 import { useState, useCallback } from "react";
 import { IdCard } from "lucide-react";
 import { drawCard } from "@/lib/game/cards";
+import { startGame } from "@/lib/game/duel";
 import { addExample, openRoom, removePlayer } from "@/lib/game/room";
 import { createSession } from "@/lib/game/session";
 import { memoryStore } from "@/lib/game/store";
 import type { Card as CardData, Match } from "@/lib/game/types";
 import { c, readings, type Screen, type Go } from "./copy";
-import { faces, king, initial } from "./mock";
+import { king } from "./art";
+import { faces } from "./mock";
 import { Art, Rule } from "./shared";
 import { Form, Card } from "./cards";
 import { Board, Lobby } from "./board";
@@ -114,14 +116,17 @@ export default function Page() {
               remove={async (id) =>
                 show(await play((match) => removePlayer(match!, id)))
               }
-              start={() => go("first")}
+              start={async () => {
+                show(await play((match) => startGame(match!, Date.now())));
+                go("first");
+              }}
             />
           )
         );
       case "board":
         return <Board go={go} />;
       case "first":
-        return <First go={go} ids={initial} />;
+        return match && <First go={go} match={match} />;
       case "final":
         return <Final />;
       default:

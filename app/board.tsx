@@ -5,9 +5,9 @@ import {
   MIN_PLAYERS,
 } from "@/lib/game/room";
 import type { Match } from "@/lib/game/types";
-import { arts } from "./art";
+import { arts, king } from "./art";
 import { c, type Go } from "./copy";
-import { people, king, clock, island } from "./mock";
+import { people, clock, island } from "./mock";
 import { Art, Heading, Meter } from "./shared";
 export function Lobby({
   go,
@@ -117,7 +117,7 @@ export function Board({ go }: { go: Go }) {
       </div>
       <section className="scene">
         <div className="bubble">{c.menu}</div>
-        <Art size={19}>{king(0)}</Art>
+        <Art size={19}>{king(people[0].role)}</Art>
         <h1>{people[0].name}</h1>
         <b>
           {c.score} {people[0].score}

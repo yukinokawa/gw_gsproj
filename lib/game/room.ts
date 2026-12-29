@@ -1,4 +1,5 @@
 import { cardScore, type Kind, type Traits } from "./cards.ts";
+import { newId } from "./id.ts";
 import type { Card, Match, Player } from "./types.ts";
 
 export const MIN_PLAYERS = 3;
@@ -14,13 +15,6 @@ const examples: ({ name: string; kind: Kind } & Traits)[] = [
   { name: "이모티콘", kind: "눈치 백단 내관", expression: "활짝 웃음", pose: "엄지 척", prop: "안경" },
   { name: "언제밥", kind: "말만 앞선 선비", expression: "무표정", pose: "팔짱", prop: "안경" },
 ];
-
-/** 겹치지 않는 번호. crypto.randomUUID는 https가 아닌 주소에서 쓸 수 없어 직접 만든다. */
-function newId() {
-  return Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
-    byte.toString(16).padStart(2, "0"),
-  ).join("");
-}
 
 function join(
   card: Card,

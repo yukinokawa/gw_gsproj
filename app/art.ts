@@ -48,3 +48,13 @@ export const arts: Record<Kind, { face: string; art: string }> = {
   /|###|\ `.trimEnd(),
   },
 };
+
+/** 왕관을 쓴 얼굴. 종류를 주지 않으면 화면 1의 왕이다. */
+export const king = (kind?: Kind) =>
+  String.raw`     _   _
+    ( \_/ )
+   _|_____|_
+  (  ${kind ? arts[kind].face.slice(1, -1) : "O   O"}  )
+   \   ${kind ? " " : "o"}   /
+  __|-----|__
+ /  | KING |  \ `.trimEnd();
