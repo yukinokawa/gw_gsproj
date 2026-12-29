@@ -6,7 +6,8 @@ export function Art({
   label,
 }: {
   children: string;
-  size?: number;
+  /** 픽셀 수, 또는 화면 높이에 맞춰 바뀌는 CSS 값 */
+  size?: number | string;
   label?: string;
 }) {
   return (

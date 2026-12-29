@@ -7,13 +7,17 @@ import { arts, island, king } from "./art";
 import { c, coupLines, type Go } from "./copy";
 import { Art, Heading, Rule } from "./shared";
 
+/** 화면 높이에 맞춰 작은 값과 큰 값 사이를 고른다. globals.css의 .popup을 본다. */
+const fit = (small: number, large: number) =>
+  `calc(${small}px + ${large - small} * var(--s))`;
+
 function Return({ go }: { go: Go }) {
   return (
     <footer>
       <button className="primary" onClick={() => go("board")}>
         {c.return}
       </button>
-      <p className="note mt-2">{c.capture}</p>
+      <p className="note mt-1">{c.capture}</p>
     </footer>
   );
 }
@@ -33,8 +37,8 @@ function Fighter({
     <section className="fighter">
       <p className="note tracking-widest">{title}</p>
       <h2 className="break-all">{player.name}</h2>
-      <div className="h-32 grid place-content-center">
-        <Art size={16} label={player.kind}>
+      <div className="portrait">
+        <Art size={fit(10, 16)} label={player.kind}>
           {art}
         </Art>
       </div>
@@ -51,9 +55,9 @@ function Fighter({
         </div>
         <div className="note">{cut > 1 ? c.levels[luckLevel(luck)] : " "}</div>
       </div>
-      <div className="mt-2 border-t border-muted pt-1">
+      <div className="scoreline total">
         {c.sum}
-        <strong className="block text-4xl">{cut === 3 ? total : " "}</strong>
+        <strong>{cut === 3 ? total : " "}</strong>
       </div>
     </section>
   );
@@ -71,7 +75,7 @@ export function Duel({ go, match }: { go: Go; match: Match }) {
   const done = cut === 3;
   const { kind } = challenger.player;
   return (
-    <div className="screen result">
+    <div className="screen result popup">
       <Heading>{c.duel}</Heading>
       <div className="relative grid grid-cols-2 gap-3">
         <Fighter
@@ -92,7 +96,7 @@ export function Duel({ go, match }: { go: Go; match: Match }) {
           }
         />
       </div>
-      <div className="grid min-h-36 place-content-center" aria-live="polite">
+      <div className="verdict" aria-live="polite">
         {cut === 0 && (
           <h2 className="text-balance !text-xl">“{lines.taunt}”</h2>
         )}
@@ -139,7 +143,7 @@ export function Duel({ go, match }: { go: Go; match: Match }) {
 }
 function MeterSteps({ cut }: { cut: number }) {
   return (
-    <div className="flex h-[80px] items-center justify-center gap-3">
+    <div className="steps">
       {[0, 1, 2, 3].map((i) => (
         <i
           key={i}
@@ -154,24 +158,23 @@ function MeterSteps({ cut }: { cut: number }) {
 export function First({ go, match }: { go: Go; match: Match }) {
   const { king: winner, rows, rerolls } = firstDuel(match);
   return (
-    <div className="screen result">
-      <div>
-        <b className="text-primary">{c.news}</b>
-        <h1>{c.first}</h1>
+    <div className="screen result popup">
+      <header>
+        <h1>
+          <span className="text-primary">{c.news}</span> {c.first}
+        </h1>
         <Rule />
-      </div>
+      </header>
       <div>
-        <Art size={18}>{king(winner.kind)}</Art>
-        <h2 className="mt-2">
+        <Art size={fit(11, 18)}>{king(winner.kind)}</Art>
+        <h2>
           {c.founder} {winner.name}
         </h2>
         <p>{c.reply}</p>
       </div>
       {rerolls.length > 0 && (
         <p>
-          <b>{c.tie}</b>
-          <br />
-          {c.reroll}{" "}
+          <b>{c.tie}</b> {c.reroll}{" "}
           {rerolls.map((round) => round.join(` ${c.versus} `)).join(" → ")}
         </p>
       )}
@@ -226,16 +229,16 @@ export function Final({
     alone = longest === winner,
     last = timeline.events.length - 1;
   return (
-    <div className="screen result">
+    <div className="screen result popup">
       <Heading>
         {`${c.final} : ${started.getMonth() + 1}월 ${started.getDate()}일 편`}
       </Heading>
       <section className="scene">
         <div className="bubble">{c.innocent}</div>
-        <Art size={19} label={winner.player.kind}>
+        <Art size={fit(10, 19)} label={winner.player.kind}>
           {king(winner.player.kind, "WIN ")}
         </Art>
-        <h2 className="mt-2">
+        <h2>
           {c.last} {winner.player.name}
         </h2>
         <p>
@@ -254,7 +257,7 @@ export function Final({
         )}
       </section>
       {!alone && (
-        <section className="border-y border-border py-2">
+        <section className="longest">
           <p className="note">{c.long}</p>
           <h2>
             {longest.player.name} {fullDuration(longest.time)}
@@ -267,11 +270,11 @@ export function Final({
         {timeline.events.map((event, i) => (
           <Fragment key={event.id}>
             {i === last && timeline.hidden > 0 && (
-              <p className="mx-auto max-w-72 pl-16 text-left leading-8">
+              <p className="event pl-16">
                 {c.besides} {timeline.hidden}건
               </p>
             )}
-            <p className="mx-auto flex max-w-72 text-left leading-8">
+            <p className="event flex">
               <b className="w-16 shrink-0 tabular-nums">{clock(event.at)}</b>
               {event.type !== "ended" && `${nameOf(event)} `}
               {c.events[event.type]}
@@ -292,7 +295,7 @@ export function Final({
             {c.new}
           </button>
         )}
-        <p className="note mt-2">{c.capture}</p>
+        <p className="note mt-1">{c.capture}</p>
       </footer>
     </div>
   );
