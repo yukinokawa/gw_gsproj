@@ -6,9 +6,9 @@ import { readPhoto } from "../lib/ai/photo.ts";
 async function main() {
   const file = process.argv[2] ?? "scripts/test-images/smile-v-spoon.jpg";
   const started = performance.now();
-  const seen = await readPhoto(await readFile(file), AbortSignal.timeout(30_000));
+  const result = await readPhoto(await readFile(file), AbortSignal.timeout(30_000));
   console.log(file, `${((performance.now() - started) / 1000).toFixed(1)}초`);
-  console.log(seen ?? "한 명이 아님");
+  console.log(result);
 }
 
 main();

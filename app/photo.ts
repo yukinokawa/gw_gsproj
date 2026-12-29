@@ -1,4 +1,4 @@
-import type { Seen } from "@/lib/game/cards";
+import type { PhotoResult } from "@/lib/ai/photo"; // 모양만 가져온다. 서버 코드는 들어오지 않는다
 
 const SIDE = 1024;
 const WAIT = 10_000;
@@ -31,20 +31,17 @@ async function shrink(file: File) {
   }
 }
 
-/** 사진을 서버로 보내 읽은 결과를 받는다. 읽지 못했으면 null이다. 별명은 보내지 않는다. */
-export async function analyze(
-  file: File,
-  signal: AbortSignal,
-): Promise<Seen | null> {
+/** 사진을 서버로 보내 읽은 결과를 받는다. 답을 받지 못했으면 null이다. 별명은 보내지 않는다. */
+export async function analyze(file: File): Promise<PhotoResult | null> {
   try {
-    const limit = AbortSignal.any([signal, AbortSignal.timeout(WAIT)]);
+    const signal = AbortSignal.timeout(WAIT); // 줄이는 시간도 함께 잰다
     const response = await fetch("/api/card", {
       method: "POST",
       headers: { "Content-Type": "image/jpeg" },
       body: await shrink(file),
-      signal: limit,
+      signal,
     });
-    return response.ok ? (await response.json()).seen : null;
+    return response.ok ? await response.json() : null;
   } catch {
     return null;
   }

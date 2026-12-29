@@ -66,3 +66,8 @@ export const island = String.raw`   ( T_T )
 
 /** 화면 1에서 답글을 다는 신하들 */
 export const faces = ["( -_-)", "( ._.)", "( ^o^)"];
+
+/** 돋보기를 든 관상쟁이 (화면기획서 2-2) */
+export const appraiser = String.raw` .---.
+( o.o )
+ > ^ <Q`;

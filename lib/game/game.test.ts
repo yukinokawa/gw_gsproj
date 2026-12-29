@@ -83,7 +83,7 @@ test("사진에서 읽은 것으로 카드를 만들고 점수는 점수표로 �
     score: 99,
   });
   assert.ok(seen);
-  const card = makeCard(" 총무 ", seen, readings);
+  const card = makeCard(" 총무 ", seen, "아무 데서나 웃을 상이로다");
   assert.deepEqual(card, {
     name: "총무",
     expression: "활짝 웃음",
@@ -91,7 +91,7 @@ test("사진에서 읽은 것으로 카드를 만들고 점수는 점수표로 �
     prop: "숟가락",
     kind: "밥때만 오는 대감",
     score: 12,
-    reading: readings["밥때만 오는 대감"],
+    reading: "아무 데서나 웃을 상이로다",
     random: false,
   });
 });

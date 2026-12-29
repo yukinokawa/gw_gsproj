@@ -60,14 +60,14 @@ export function parseSeen(answer: unknown): Seen | null {
 export function makeCard(
   name: string,
   seen: Seen,
-  readings: Record<Kind, string>,
+  reading: string,
   random = false,
 ): Card {
   return {
     name: name.trim(),
     ...seen,
     score: cardScore(seen),
-    reading: readings[seen.kind],
+    reading,
     random,
   };
 }
@@ -84,5 +84,5 @@ export function drawCard(
     prop: pick(Object.keys(points.prop) as Prop[], random),
     kind: pick(kinds, random),
   };
-  return makeCard(name, seen, readings, true);
+  return makeCard(name, seen, readings[seen.kind], true);
 }

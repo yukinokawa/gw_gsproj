@@ -87,13 +87,17 @@ export default function Page() {
             go={go}
             nick={nick}
             rename={rename}
-            submit={async (photo, signal) => {
-              const seen = await analyze(photo, signal);
-              if (signal.aborted) return; // 기다리다 뒤로 갔다
+            submit={async (photo) => {
+              const result = await analyze(photo);
+              const seen = result?.seen;
               // 읽지 못하면 무작위 카드가 나온다. 안내와 버튼은 3-4에서 붙인다
               keep(
                 seen
-                  ? makeCard(nick, seen, readings)
+                  ? makeCard(
+                      nick,
+                      seen,
+                      result.reading ?? readings[seen.kind],
+                    )
                   : drawCard(nick, readings),
               );
               go("card");

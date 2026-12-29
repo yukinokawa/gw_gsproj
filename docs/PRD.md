@@ -259,7 +259,7 @@ F-27은 화면기획서에 (제안)으로 적힌 장치를 묶은 것이다. 하
 | 웹앱 도구 | Next.js |
 | 배포 | 버셀 Hobby. 화면과 서버 기능을 맡긴다 |
 | 저장 | 저장 창구 하나로 모은다. 1차는 메모리, DB는 3차 |
-| AI | 제미나이 API 무료 등급. 모델은 `gemini-3.5-flash-lite`로 시작하고, 이름은 설정값으로 둔다 |
+| AI | 제미나이 API 무료 등급. `gemini-3.1-flash-lite`에 먼저 묻고, 실패하거나 2.5초 안에 답하지 않으면 `gemini-3.5-flash-lite`에도 물어 먼저 온 답을 쓴다. 이름은 설정값으로 둔다 |
 | 이미지 전송 | 브라우저에서 긴 변 1024픽셀의 JPEG로 줄여 버셀 서버로 보내고, 서버가 제미나이로 넘긴다 |
 
 | 서버 기능 | 받는 것 | 돌려주는 것 |
@@ -272,7 +272,7 @@ F-27은 화면기획서에 (제안)으로 적힌 장치를 묶은 것이다. 하
 
 - 버셀 서버는 요청 하나에 4.5MB까지만 받고, 넘으면 413 오류를 낸다. 휴대폰 사진은 이보다 클 수 있으므로 반드시 줄여 보낸다.
 - 제미나이의 응답은 JSON 형식과 보기 목록(enum)으로 고정한다. 형식이 맞아도 값이 맞다는 보장은 없으므로 앱에서 다시 검사한다.
-- 응답 형식 문서의 지원 모델 표에는 `gemini-3.5-flash-lite`가 없고 `gemini-3.1-flash-lite`가 있다. 12월 29일에 시험 요청을 보내 `gemini-3.5-flash-lite`에서 JSON과 보기 목록 고정이 되는 것을 확인했다. 이 모델을 쓴다.
+- 응답 형식 문서의 지원 모델 표에는 `gemini-3.5-flash-lite`가 없고 `gemini-3.1-flash-lite`가 있다. 12월 29일에 시험 요청을 보내 `gemini-3.5-flash-lite`에서 JSON과 보기 목록 고정이 되는 것을 확인했다. 두 모델을 함께 쓴다.
 - 제미나이의 Interactions API는 보낸 내용을 기본으로 보관한다(무료 등급 1일). 요청마다 `store: false`를 넣어 끈다. 제품 개선에 쓰이는 것은 이 설정과 상관없이 약관을 따른다.
 - 실패 원인은 서버 로그에 남긴다. 화면에는 준비된 문구만 나오므로 로그가 없으면 원인을 알 수 없다. 이미지는 로그에 남기지 않는다.
 
@@ -282,7 +282,7 @@ F-27은 화면기획서에 (제안)으로 적힌 장치를 묶은 것이다. 하
 |---|---|---|
 | 모델 | 두 모델 모두 무료 등급에서 입력과 출력이 무료다. 보낸 내용은 제품 개선에 쓰인다 | [제미나이 요금](https://aistudio.google.com/docs/pricing) |
 | 무료 등급 약관 | 만 18세 이상. 민감하거나 개인적인 정보를 보내지 말라고 정한다. 사람이 읽을 수 있다 | [제미나이 약관](https://ai.google.dev/gemini-api/terms) |
-| 하루 한도 | 프로젝트마다 걸리고 한국 시각 오후 5시(겨울)에 초기화된다. `gemini-3.5-flash-lite`는 하루 500번, 1분에 15번이다 (12월 29일 [AI 스튜디오](https://aistudio.google.com/rate-limit)에서 사용자가 확인) | [제미나이 한도](https://ai.google.dev/gemini-api/docs/rate-limits) |
+| 하루 한도 | 프로젝트마다 걸리고 한국 시각 오후 5시(겨울)에 초기화된다. `gemini-3.1-flash-lite`와 `gemini-3.5-flash-lite`는 각각 하루 500번, 1분에 15번이다 (12월 29일 [AI 스튜디오](https://aistudio.google.com/rate-limit)에서 사용자가 확인) | [제미나이 한도](https://ai.google.dev/gemini-api/docs/rate-limits) |
 | 유료 전환 (2차) | 최소 10달러를 먼저 충전한다. 유료에서는 보낸 내용을 제품 개선에 쓰지 않는다 | [제미나이 결제](https://ai.google.dev/gemini-api/docs/billing) |
 | 이미지 입력 | JPEG, PNG, WEBP, HEIC, HEIF를 받는다 | [이미지 이해](https://ai.google.dev/gemini-api/docs/image-understanding) |
 | 응답 형식 고정 | JSON과 보기 목록을 지정할 수 있다 | [구조화된 출력](https://ai.google.dev/gemini-api/docs/structured-output) |

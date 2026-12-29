@@ -15,12 +15,12 @@ export async function POST(request: Request) {
   const started = Date.now();
   const took = () => `${((Date.now() - started) / 1000).toFixed(1)}초`;
   try {
-    const seen = await readPhoto(
+    const result = await readPhoto(
       jpeg,
       AbortSignal.any([request.signal, AbortSignal.timeout(WAIT)]),
     );
-    console.log(`[제미나이] 사진 분석 성공 (${took()})`, seen ?? "한 명이 아님");
-    return Response.json({ seen });
+    console.log(`[제미나이] 사진 분석 성공 (${took()})`, JSON.stringify(result));
+    return Response.json(result);
   } catch (error) {
     console.error(`[제미나이] 사진 분석 실패 (${took()})`, String(error));
     return Response.json({ error: "failed" }, { status: 502 });

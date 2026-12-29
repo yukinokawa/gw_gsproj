@@ -3,7 +3,7 @@ import { Camera } from "lucide-react";
 import { NAME_MAX, traitPoints } from "@/lib/game/cards";
 import { isExampleName } from "@/lib/game/room";
 import type { Card as CardData } from "@/lib/game/types";
-import { arts } from "./art";
+import { appraiser, arts } from "./art";
 import { c, type Go } from "./copy";
 import { Art, Heading, Meter, Rule } from "./shared";
 
@@ -86,6 +86,38 @@ function usePhoto() {
   return { photo, failed, choose };
 }
 
+/** 제미나이의 답을 기다리는 동안 보인다. 길어도 10초다. */
+function Waiting() {
+  const [seconds, set] = useState(0);
+  useEffect(() => {
+    const timer = setInterval(() => set((s) => s + 1), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  const last = c.lines.length - 1;
+  return (
+    <div className="screen justify-center">
+      <div>
+        <Art size={24}>{appraiser}</Art>
+      </div>
+      <h2>{c.wait}</h2>
+      <progress
+        max={10}
+        value={seconds}
+        aria-label={c.wait}
+      />
+      <div className="h-32 leading-10" role="status">
+        {c.lines.slice(0, seconds + 1).map((line, i) => (
+          // 줄이 다 나온 뒤에는 마지막 줄의 점이 1초마다 늘어난다
+          <p key={line}>
+            {line}
+            {i === last && "...".repeat(Math.max(0, seconds - last))}
+          </p>
+        ))}
+      </div>
+    </div>
+  );
+}
+
 export function Form({
   go,
   nick,
@@ -95,97 +127,95 @@ export function Form({
   go: Go;
   nick: string;
   rename: (nick: string) => void;
-  submit: (photo: File, signal: AbortSignal) => Promise<void>;
+  submit: (photo: File) => void;
 }) {
   const { photo, failed, choose } = usePhoto(),
     [agreed, agree] = useState(false),
     [busy, wait] = useState(false),
-    picker = useRef<HTMLInputElement>(null),
-    request = useRef<AbortController>(null);
-  useEffect(() => () => request.current?.abort(), []);
+    picker = useRef<HTMLInputElement>(null);
   const taken = isExampleName(nick);
+  if (busy) return <Waiting />;
   return (
     <div className="screen">
       <Heading back={() => go("home")}>{c.form}</Heading>
       <form
+        className="stack text-left"
         onSubmit={(e) => {
           e.preventDefault();
-          if (!photo || busy) return;
+          if (!photo) return;
           wait(true);
-          request.current = new AbortController();
-          submit(photo.file, request.current.signal);
+          window.scrollTo(0, 0);
+          submit(photo.file);
         }}
       >
-        <fieldset className="stack min-w-0 text-left" disabled={busy}>
-          <label>
-            <h3>{c.nick}</h3>
-            <input
-              className="mt-2"
-              placeholder="총무"
-              aria-invalid={taken}
-              maxLength={NAME_MAX}
-              value={nick}
-              onChange={(e) => rename(e.target.value)}
+        <label>
+          <h3>{c.nick}</h3>
+          <input
+            className="mt-2"
+            placeholder="총무"
+            aria-invalid={taken}
+            maxLength={NAME_MAX}
+            value={nick}
+            onChange={(e) => rename(e.target.value)}
+          />
+        </label>
+        {taken && (
+          <p className="text-primary" role="alert">
+            {c.taken}
+          </p>
+        )}
+        <h3>{c.photo}</h3>
+        <div className="border border-dashed border-muted bg-card p-4 text-center">
+          {photo ? (
+            <img
+              src={photo.url}
+              alt={c.preview}
+              className="mx-auto max-h-56 max-w-full object-contain"
             />
-          </label>
-          {taken && (
-            <p className="text-primary" role="alert">
-              {c.taken}
+          ) : (
+            <Camera className="mx-auto" size={40} aria-hidden />
+          )}
+          {failed && (
+            <p className="mt-2 text-primary" role="alert">
+              {c.noFace}
             </p>
           )}
-          <h3>{c.photo}</h3>
-          <div className="border border-dashed border-muted bg-card p-4 text-center">
-            {photo ? (
-              <img
-                src={photo.url}
-                alt={c.preview}
-                className="mx-auto max-h-56 max-w-full object-contain"
-              />
-            ) : (
-              <Camera className="mx-auto" size={40} aria-hidden />
-            )}
-            {failed && (
-              <p className="mt-2 text-primary" role="alert">
-                {c.noFace}
-              </p>
-            )}
-            <p className="my-2 text-balance">{c.own}</p>
-            <input
-              ref={picker}
-              type="file"
-              accept="image/*"
-              aria-label={c.upload}
-              hidden
-              onChange={(e) => {
-                const file = e.target.files?.[0];
-                e.target.value = ""; // 같은 파일을 다시 골라도 알 수 있게 비운다
-                if (!file) return;
-                agree(false);
-                choose(file);
-              }}
-            />
-            <button type="button" onClick={() => picker.current?.click()}>
-              {photo || failed ? c.again : c.upload}
-            </button>
-          </div>
-          <p className="note">{c.privacy}</p>
-          <label className="flex min-h-12 cursor-pointer items-center gap-3">
-            <input
-              type="checkbox"
-              className="!min-h-0 !w-5 h-5 shrink-0 accent-primary"
-              checked={agreed}
-              onChange={(e) => agree(e.target.checked)}
-            />
-            <span>{c.agree}</span>
-          </label>
-          <p className="note text-center">{c.age}</p>
-          <button
-            className="primary"
-            disabled={!nick.trim() || taken || !photo || !agreed}
-          >
-            {busy ? c.wait : c.submit}
+          <p className="my-2 text-balance">{c.own}</p>
+          <input
+            ref={picker}
+            type="file"
+            accept="image/*"
+            aria-label={c.upload}
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = ""; // 같은 파일을 다시 골라도 알 수 있게 비운다
+              if (!file) return;
+              agree(false);
+              choose(file);
+            }}
+          />
+          <button type="button" onClick={() => picker.current?.click()}>
+            {photo || failed ? c.again : c.upload}
           </button>
-        </fieldset>
+        </div>
+        <p className="note">{c.privacy}</p>
+        <label className="flex min-h-12 cursor-pointer items-center gap-3">
+          <input
+            type="checkbox"
+            className="!min-h-0 !w-5 h-5 shrink-0 accent-primary"
+            checked={agreed}
+            onChange={(e) => agree(e.target.checked)}
+          />
+          <span>{c.agree}</span>
+        </label>
+        <p className="note text-center">{c.age}</p>
+        <button
+          className="primary"
+          disabled={!nick.trim() || taken || !photo || !agreed}
+        >
+          {c.submit}
+        </button>
       </form>
     </div>
   );
