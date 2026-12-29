@@ -92,3 +92,75 @@ export function firstDuel(match: Match) {
   );
   return { king: rows[0].player, rows, rerolls };
 }
+
+/** 역모. 도전자의 합계가 왕보다 높아야 성공하고, 동점이면 왕이 이긴다. */
+export function coup(
+  match: Match,
+  challengerId: string,
+  now: number,
+  random: Random = Math.random,
+): Match {
+  const { game, players } = match;
+  const challenger = players.find((player) => player.id === challengerId);
+  const king = players.find((player) => player.id === game.kingId);
+  if (
+    game.status !== "playing" ||
+    !king ||
+    challenger?.state !== "challenger" ||
+    challenger.coupUsed
+  )
+    return match;
+  const rolls = [challenger, king].map(({ id, score }) => {
+    const luck = rollLuck(random);
+    return { playerId: id, luck, total: score + luck };
+  });
+  const won = rolls[0].total > rolls[1].total;
+  return {
+    game: won ? { ...game, kingId: challenger.id } : game,
+    players: players.map((player) => {
+      if (player.id === challenger.id)
+        return { ...player, coupUsed: true, state: won ? "king" : "exile" };
+      if (won && player.id === king.id) return { ...player, state: "watcher" };
+      return player;
+    }),
+    events: [
+      ...match.events,
+      {
+        id: newId(),
+        gameId: game.id,
+        at: now,
+        type: won ? "coup-won" : "coup-lost",
+        playerIds: [challenger.id, king.id],
+        rolls,
+        rerolls: [],
+        line: null,
+      },
+    ],
+  };
+}
+
+/** 마지막 역모를 네 컷에 보여줄 모양으로 바꾼다. */
+export function lastCoup(match: Match) {
+  const coups = match.events.filter(
+    ({ type }) => type === "coup-won" || type === "coup-lost",
+  );
+  const event = coups[coups.length - 1];
+  const [challenger, king] = event.rolls.map(({ playerId, luck, total }) => ({
+    player: match.players.find((player) => player.id === playerId)!,
+    luck,
+    total,
+  }));
+  const crowning = match.events.find(
+    ({ type, playerIds }) =>
+      (type === "crowned" || type === "coup-won") &&
+      playerIds[0] === king.player.id,
+  )!;
+  return {
+    challenger,
+    king,
+    won: event.type === "coup-won",
+    tied: challenger.total === king.total,
+    /** 역모를 당한 왕이 그때까지 왕이었던 시간 */
+    reign: event.at - crowning.at,
+  };
+}

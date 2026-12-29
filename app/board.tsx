@@ -74,11 +74,11 @@ export function Lobby({
 function Confirm({
   about,
   close,
-  go,
+  confirm,
 }: {
   about: Player | "end";
   close: () => void;
-  go: Go;
+  confirm: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
@@ -97,8 +97,7 @@ function Confirm({
         )}
         <button
           className="primary"
-          // 네 컷(1-5)과 최종 결과(1-7)는 아직 시안이다
-          onClick={() => go(about === "end" ? "final" : "ghost")}
+          onClick={confirm}
         >
           {about === "end" ? c.end : c.begin}
         </button>
@@ -123,7 +122,15 @@ function Reign({ since }: { since: number }) {
     </p>
   );
 }
-export function Board({ go, match }: { go: Go; match: Match }) {
+export function Board({
+  go,
+  match,
+  coup,
+}: {
+  go: Go;
+  match: Match;
+  coup: (challengerId: string) => void;
+}) {
   const { king: ruler, kingSince, challengers, watchers, exiles } =
     boardOf(match);
   const [modal, show] = useState<Player | "end" | null>(null);
@@ -202,7 +209,14 @@ export function Board({ go, match }: { go: Go; match: Match }) {
           {c.end}
         </button>
       </footer>
-      {modal && <Confirm about={modal} close={() => show(null)} go={go} />}
+      {modal && (
+        <Confirm
+          about={modal}
+          close={() => show(null)}
+          // 최종 결과(1-7)는 아직 시안이다
+          confirm={() => (modal === "end" ? go("final") : coup(modal.id))}
+        />
+      )}
     </div>
   );
 }

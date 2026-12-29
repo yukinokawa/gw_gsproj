@@ -1,7 +1,7 @@
 import type { Kind } from "@/lib/game/cards";
 import { arts } from "./art";
 
-// 역모 네 컷과 최종 결과는 아직 시안이다. 1-5부터 실제 데이터로 바꾸면서 지운다.
+// 최종 결과는 아직 시안이다. 1-7에서 실제 데이터로 바꾸면서 지운다.
 const person = (name: string, role: Kind, score: number) => ({
   name,
   role,
@@ -19,9 +19,6 @@ export const people = [
   person("야행성", "늦잠 자는 파발꾼", 5),
 ];
 export const faces = ["( -_-)", "( ._.)", "( ^o^)"];
-export const fights = {
-  ghost: { a: [4, 6, 14], b: [0, 9, 21], won: false, line: "" },
-} as const;
 export const timeline = [
     ["13:00", "읽씹러 첫 왕이 됨"],
     ["15:30", "지각왕 역모 실패, 귀양"],

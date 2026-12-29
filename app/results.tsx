@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { LockKeyhole } from "lucide-react";
-import { firstDuel, luckLevel } from "@/lib/game/duel";
-import type { Match } from "@/lib/game/types";
-import { king } from "./art";
-import { c, type Go } from "./copy";
-import { fights, longest, people, timeline } from "./mock";
+import { duration } from "@/lib/game/board";
+import { firstDuel, lastCoup, luckLevel } from "@/lib/game/duel";
+import type { Match, Player } from "@/lib/game/types";
+import { arts, island, king } from "./art";
+import { c, coupLines, type Go } from "./copy";
+import { longest, people, timeline } from "./mock";
 import { Art, Heading, Rule } from "./shared";
 
 function Return({ go }: { go: Go }) {
@@ -17,92 +18,112 @@ function Return({ go }: { go: Go }) {
     </footer>
   );
 }
+type Side = { player: Player; luck: number; total: number };
 function Fighter({
-  data,
+  side: { player, luck, total },
   cut,
-  royal,
+  title,
+  art,
 }: {
-  data: readonly number[];
+  side: Side;
   cut: number;
-  royal: boolean;
+  title: string;
+  art: string;
 }) {
-  const [id, luck, total] = data,
-    p = people[id];
   return (
     <section className="fighter">
-      <p className="note tracking-widest">{royal ? c.king : c.challenge}</p>
-      <h2>{p.name}</h2>
+      <p className="note tracking-widest">{title}</p>
+      <h2 className="break-all">{player.name}</h2>
       <div className="h-32 grid place-content-center">
-        {royal ? (
-          <Art size={16}>{king(p.role)}</Art>
-        ) : (
-          <Art size={17} label={p.role}>
-            {p.art}
-          </Art>
-        )}
+        <Art size={16} label={player.kind}>
+          {art}
+        </Art>
       </div>
       <div className="scoreline">
         {c.base}
-        <b>{p.score}</b>
+        <b>{player.score}</b>
       </div>
       <div className={cut < 1 ? "invisible" : ""}>
         <div className="scoreline">
           {c.luck}
           <b className={cut === 1 ? "rolling" : ""}>
-            {cut === 1 ? "[ ?? ]" : `+${luck}`}
+            {cut > 1 ? `+${luck}` : "[ ?? ]"}
           </b>
         </div>
-        <div className="note">
-          {cut > 1 ? c.levels[luckLevel(luck)] : " "}
-        </div>
+        <div className="note">{cut > 1 ? c.levels[luckLevel(luck)] : " "}</div>
       </div>
-      <div
-        className={
-          "mt-2 border-t border-muted pt-1 " + (cut < 3 ? "invisible" : "")
-        }
-      >
+      <div className="mt-2 border-t border-muted pt-1">
         {c.sum}
-        <strong className="block text-4xl">{total}</strong>
+        <strong className="block text-4xl">{cut === 3 ? total : " "}</strong>
       </div>
     </section>
   );
 }
-export function Duel({ go, kind }: { go: Go; kind: keyof typeof fights }) {
-  const [cut, set] = useState(() =>
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 3 : 0,
-  );
-  const fight = fights[kind];
+/** 역모 네 컷. 카드 점수 → 운 뽑기 → 운 공개 → 결과 순서로 넘어간다. */
+export function Duel({ go, match }: { go: Go; match: Match }) {
+  const [cut, set] = useState(0);
+  const { challenger, king: ruler, won, tied, reign } = lastCoup(match);
+  const lines = coupLines[challenger.player.kind];
   useEffect(() => {
     if (cut === 3) return;
-    const t = setTimeout(() => set(cut + 1), cut === 1 ? 2000 : 1000);
+    const t = setTimeout(() => set(cut + 1), cut === 2 ? 1000 : 2000);
     return () => clearTimeout(t);
   }, [cut]);
+  const done = cut === 3;
+  const { kind } = challenger.player;
   return (
     <div className="screen result">
       <Heading>{c.duel}</Heading>
       <div className="relative grid grid-cols-2 gap-3">
-        <Fighter data={fight.a} cut={cut} royal={false} />
+        <Fighter
+          side={challenger}
+          cut={cut}
+          title={c.challenge}
+          art={!done ? arts[kind].art : won ? king(kind) : island}
+        />
         <span className="vs font-serif">VS</span>
-        <Fighter data={fight.b} cut={cut} royal />
+        <Fighter
+          side={ruler}
+          cut={cut}
+          title={c.king}
+          art={
+            done && won
+              ? arts[ruler.player.kind].art
+              : king(ruler.player.kind)
+          }
+        />
       </div>
       <div className="grid min-h-36 place-content-center" aria-live="polite">
-        {cut === 3 ? (
+        {cut === 0 && (
+          <h2 className="text-balance !text-xl">“{lines.taunt}”</h2>
+        )}
+        {cut === 1 && <h2>{c.roll}</h2>}
+        {cut === 2 && <h2>{c.luck}</h2>}
+        {done && (
           <>
-            <h2 className="stamp">{fight.won ? c.success : c.fail}</h2>
-            {!fight.won && (
-              <b>
-                {people[fight.b[0]].name} “{c.no}”
-              </b>
-            )}
+            <h2 className="stamp">{won ? c.success : c.fail}</h2>
             <p>
-              {fight.won ? fight.line : people[fight.a[0]].name + c.banished}
+              <b className="text-primary">{c.news}</b>{" "}
+              <b>{won ? lines.won : lines.lost}</b>
             </p>
+            {won ? (
+              <p>
+                {ruler.player.name}, {duration(reign)} {c.fallen}
+              </p>
+            ) : (
+              <>
+                <p>{tied ? c.drawn : `${ruler.player.name} “${c.no}”`}</p>
+                <p>
+                  {challenger.player.name}
+                  {c.banished}
+                </p>
+                <p className="note">{c.plea}</p>
+              </>
+            )}
           </>
-        ) : (
-          <h2>{cut === 1 ? c.roll : cut === 2 ? c.luck : c.score}</h2>
         )}
       </div>
-      {cut === 3 ? (
+      {done ? (
         <Return go={go} />
       ) : (
         <>
