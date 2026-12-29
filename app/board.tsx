@@ -1,85 +1,72 @@
 import { useEffect, useRef, useState } from "react";
+import {
+  canStart,
+  MAX_PLAYERS,
+  MIN_PLAYERS,
+} from "@/lib/game/room";
+import type { Match } from "@/lib/game/types";
+import { arts } from "./art";
 import { c, type Go } from "./copy";
-import { people, initial, king, clock, island } from "./mock";
+import { people, king, clock, island } from "./mock";
 import { Art, Heading, Meter } from "./shared";
 export function Lobby({
   go,
+  match,
+  fill,
+  remove,
   start,
 }: {
   go: Go;
-  start: (ids: number[]) => void;
+  match: Match;
+  fill: () => void;
+  remove: (id: string) => void;
+  start: () => void;
 }) {
-  const [ids, set] = useState(initial),
-    [text, input] = useState("");
-  function add() {
-    const remaining = people.map((_, i) => i).filter((i) => !ids.includes(i)),
-      matches = remaining.filter((i) => text.includes(people[i].name));
-    set([...ids, ...(matches.length ? matches : remaining.slice(0, 1))]);
-    input("");
-  }
+  const { players } = match,
+    full = players.length === MAX_PLAYERS;
   return (
     <div className="screen">
       <Heading back={() => go("card")}>{c.room}</Heading>
       <div className="flex items-center gap-4">
         <b>
-          {c.count} {ids.length} / 8
+          {c.count} {players.length} / {MAX_PLAYERS}
         </b>
-        <Meter value={ids.length} max={8} />
+        <Meter value={players.length} max={MAX_PLAYERS} />
       </div>
       <ul>
-        {ids.map((i) => (
-          <li className="row" key={i}>
-            <Art>{people[i].face}</Art>
-            <b>{people[i].name}</b>
-            {i === 3 ? (
+        {players.map((player) => (
+          <li className="row" key={player.id}>
+            <Art>{arts[player.kind].face}</Art>
+            <b>{player.name}</b>
+            {player.host ? (
               <span className="ml-auto px-3">{c.host}</span>
             ) : (
               <button
                 className="plain ml-auto px-3"
-                onClick={() => set(ids.filter((id) => id !== i))}
+                aria-label={`${player.name} ${c.remove}`}
+                onClick={() => remove(player.id)}
               >
                 {c.remove}
               </button>
             )}
           </li>
         ))}
-        {ids.length < 8 && <li className="note py-3">{c.empty}</li>}
+        {!full && <li className="note py-3">{c.empty}</li>}
       </ul>
-      <div className="flex gap-1">
-        <textarea
-          aria-label={c.paste}
-          placeholder={c.paste}
-          value={text}
-          onChange={(e) => input(e.target.value)}
-        />
-        <button
-          className="!w-16"
-          disabled={!text.trim() || ids.length === 8}
-          onClick={add}
-        >
-          {c.add}
-        </button>
-      </div>
       <div>
-        <button
-          onClick={() =>
-            set(ids.length === 5 ? people.map((_, i) => i) : initial)
-          }
-        >
+        <button disabled={full} onClick={fill}>
           {c.fill}
         </button>
         <p className="note mt-2">{c.demo}</p>
       </div>
       <p className="note text-balance">{c.lock}</p>
       <footer>
-        <button
-          className="primary"
-          disabled={ids.length < 3}
-          onClick={() => start(ids)}
-        >
+        <button className="primary" disabled={!canStart(match)} onClick={start}>
           {c.start}
         </button>
-        <p className="mt-2">{c.hint}</p>
+        <p className="mt-2 text-balance" aria-live="polite">
+          {players.length < MIN_PLAYERS ? c.few : full ? c.full : c.hint}
+        </p>
       </footer>
     </div>
   );

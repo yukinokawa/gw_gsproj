@@ -1,10 +1,19 @@
 import { NAME_MAX, traitPoints } from "@/lib/game/cards";
+import { isExampleName } from "@/lib/game/room";
 import type { Card as CardData } from "@/lib/game/types";
 import { arts } from "./art";
 import { c, type Go } from "./copy";
 import { Art, Heading, Meter, Rule } from "./shared";
 
-export function Card({ go, card }: { go: Go; card: CardData }) {
+export function Card({
+  go,
+  card,
+  open,
+}: {
+  go: Go;
+  card: CardData;
+  open: () => void;
+}) {
   const names = [card.expression, card.pose, card.prop],
     scores = traitPoints(card);
   return (
@@ -39,7 +48,7 @@ export function Card({ go, card }: { go: Go; card: CardData }) {
         </div>
       </article>
       <footer className="stack">
-        <button className="primary" onClick={() => go("room")}>
+        <button className="primary" onClick={open}>
           {c.create}
           <small>{c.owner}</small>
         </button>
@@ -62,6 +71,7 @@ export function Form({
   rename: (nick: string) => void;
   draw: () => void;
 }) {
+  const taken = isExampleName(nick);
   return (
     <div className="screen">
       <Heading back={() => go("home")}>{c.form}</Heading>
@@ -76,13 +86,19 @@ export function Form({
           <h3>{c.nick}</h3>
           <input
             className="mt-2"
-            placeholder="밥도둑"
+            placeholder="총무"
+            aria-invalid={taken}
             maxLength={NAME_MAX}
             value={nick}
             onChange={(e) => rename(e.target.value)}
           />
         </label>
-        <button className="primary" disabled={!nick.trim()}>
+        {taken && (
+          <p className="text-primary" role="alert">
+            {c.taken}
+          </p>
+        )}
+        <button className="primary" disabled={!nick.trim() || taken}>
           {c.draw}
         </button>
       </form>

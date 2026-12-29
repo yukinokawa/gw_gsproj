@@ -1,7 +1,7 @@
 import type { Kind } from "@/lib/game/cards";
 import { arts } from "./art";
 
-// 화면 3부터는 아직 시안이다. 1-2부터 실제 데이터로 바꾸면서 지운다.
+// 첫 대결부터는 아직 시안이다. 1-3부터 실제 데이터로 바꾸면서 지운다.
 const person = (name: string, role: Kind, score: number) => ({
   name,
   role,

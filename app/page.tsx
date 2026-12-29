@@ -2,13 +2,18 @@
 import { useState, useCallback } from "react";
 import { IdCard } from "lucide-react";
 import { drawCard } from "@/lib/game/cards";
-import type { Card as CardData } from "@/lib/game/types";
+import { addExample, openRoom, removePlayer } from "@/lib/game/room";
+import { createSession } from "@/lib/game/session";
+import { memoryStore } from "@/lib/game/store";
+import type { Card as CardData, Match } from "@/lib/game/types";
 import { c, readings, type Screen, type Go } from "./copy";
 import { faces, king, initial } from "./mock";
 import { Art, Rule } from "./shared";
 import { Form, Card } from "./cards";
 import { Board, Lobby } from "./board";
 import { First, Duel, Final } from "./results";
+
+const play = createSession(memoryStore());
 
 function Home({ go }: { go: Go }) {
   return (
@@ -62,7 +67,7 @@ export default function Page() {
     }),
     [nick, rename] = useState(""),
     [card, keep] = useState<CardData | null>(null),
-    [ids, choose] = useState(initial);
+    [match, show] = useState<Match | null>(null);
   const go = useCallback((screen: Screen) => {
     set((previous) => ({ screen, visit: previous.visit + 1 }));
     window.scrollTo(0, 0);
@@ -85,21 +90,38 @@ export default function Page() {
           />
         );
       case "card":
-        return card && <Card go={go} card={card} />;
+        return (
+          card && (
+            <Card
+              go={go}
+              card={card}
+              open={async () => {
+                show(await play((match) => openRoom(match, card)));
+                go("room");
+              }}
+            />
+          )
+        );
       case "room":
         return (
-          <Lobby
-            go={go}
-            start={(list) => {
-              choose(list);
-              go("first");
-            }}
-          />
+          match && (
+            <Lobby
+              go={go}
+              match={match}
+              fill={async () =>
+                show(await play((match) => addExample(match!, readings)))
+              }
+              remove={async (id) =>
+                show(await play((match) => removePlayer(match!, id)))
+              }
+              start={() => go("first")}
+            />
+          )
         );
       case "board":
         return <Board go={go} />;
       case "first":
-        return <First go={go} ids={ids} />;
+        return <First go={go} ids={initial} />;
       case "final":
         return <Final />;
       default:
