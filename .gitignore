@@ -1,0 +1,25 @@
+# dependencies
+node_modules/
+.pnpm-store/
+
+# next.js
+.next/
+out/
+build/
+next-env.d.ts
+*.tsbuildinfo
+
+# env, keys
+.env*
+!.env.example
+*.pem
+
+# vercel
+.vercel
+
+# logs, tests
+*.log
+coverage/
+
+# macOS
+.DS_Store
