@@ -5,6 +5,7 @@ import { finalResult } from "@/lib/game/final";
 import type { Match, Player } from "@/lib/game/types";
 import { arts, island, king } from "./art";
 import { c, coupLines, type Go } from "./copy";
+import { coupText } from "./coup";
 import { Art, Heading, Rule } from "./shared";
 
 /** 화면 높이에 맞춰 작은 값과 큰 값 사이를 고른다. globals.css의 .popup을 본다. */
@@ -66,7 +67,12 @@ function Fighter({
 export function Duel({ go, match }: { go: Go; match: Match }) {
   const [cut, set] = useState(0);
   const { challenger, king: ruler, won, tied, reign } = lastCoup(match);
-  const lines = coupLines[challenger.player.kind];
+  // 1컷이 시작될 때까지 온 AI 문구만 쓴다. 도중에 글이 바뀌지 않게 한다
+  const [taunt] = useState(
+    () =>
+      coupText(challenger.player, ruler.player)?.taunt ??
+      coupLines[challenger.player.kind].taunt,
+  );
   useEffect(() => {
     if (cut === 3) return;
     const t = setTimeout(() => set(cut + 1), cut === 2 ? 1000 : 2000);
@@ -98,7 +104,7 @@ export function Duel({ go, match }: { go: Go; match: Match }) {
       </div>
       <div className="verdict" aria-live="polite">
         {cut === 0 && (
-          <h2 className="text-balance !text-xl">“{lines.taunt}”</h2>
+          <h2 className="text-balance !text-xl">“{taunt}”</h2>
         )}
         {cut === 1 && <h2>{c.roll}</h2>}
         {cut === 2 && <h2>{c.luck}</h2>}
@@ -107,7 +113,11 @@ export function Duel({ go, match }: { go: Go; match: Match }) {
             <h2 className="stamp">{won ? c.success : c.fail}</h2>
             <p>
               <b className="text-primary">{c.news}</b>{" "}
-              <b>{won ? lines.won : lines.lost}</b>
+              <Headline
+                challenger={challenger.player}
+                king={ruler.player}
+                result={won ? "won" : "lost"}
+              />
             </p>
             {won ? (
               <p>
@@ -140,6 +150,23 @@ export function Duel({ go, match }: { go: Go; match: Match }) {
       )}
     </div>
   );
+}
+/** 4컷의 속보. 4컷이 나올 때까지 AI 문구가 오지 않았으면 준비된 문구를 쓴다. */
+function Headline({
+  challenger,
+  king,
+  result,
+}: {
+  challenger: Player;
+  king: Player;
+  result: "won" | "lost";
+}) {
+  const [text] = useState(
+    () =>
+      coupText(challenger, king)?.[result] ??
+      coupLines[challenger.kind][result],
+  );
+  return <b>{text}</b>;
 }
 function MeterSteps({ cut }: { cut: number }) {
   return (

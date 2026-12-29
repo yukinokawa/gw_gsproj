@@ -29,7 +29,7 @@ export function isExampleName(name: string) {
   return examples.some((example) => example.name === name.trim());
 }
 
-/** 참가자를 바꾸고 발표용 판인지 다시 정한다. */
+/** 참가자를 바꾸고 연습용 판인지 다시 정한다. */
 function withPlayers(match: Match, players: Player[]): Match {
   const demo = players.some((player) => player.example);
   return { ...match, game: { ...match.game, demo }, players };

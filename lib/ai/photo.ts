@@ -1,5 +1,6 @@
 import { kinds, parseSeen, points, type Seen } from "../game/cards.ts";
 import { ask, choice } from "./gemini.ts";
+import { oneLine } from "./text.ts";
 
 const ONE = "한 명";
 const fields = {
@@ -32,14 +33,8 @@ export type PhotoResult = {
 
 /** 40자 이내의 한 문장이고 "상이로다"로 끝나는 풀이만 받는다 */
 export function cleanReading(value: unknown) {
-  if (typeof value !== "string") return null;
-  const text = value
-    .trim()
-    .replace(/^["“](.*)["”]$/, "$1") // 문장 전체를 감싼 따옴표
-    .replace(/[.!\s]+$/, "");
-  return text.endsWith("상이로다") &&
-    [...text].length <= 40 &&
-    !/[\n.!?](?=.)/.test(text)
+  const text = oneLine(value, 40);
+  return text?.endsWith("상이로다") && !/[.!?](?=.)/.test(text)
     ? text
     : null;
 }

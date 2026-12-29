@@ -7,6 +7,7 @@ import {
 import { boardOf, duration } from "@/lib/game/board";
 import type { Match, Player } from "@/lib/game/types";
 import { arts, island, king } from "./art";
+import { prepareCoup } from "./coup";
 import { c, type Go } from "./copy";
 import { Art, Heading, Meter } from "./shared";
 export function Lobby({
@@ -170,7 +171,10 @@ export function Board({
               <button
                 className="mini"
                 aria-label={`${player.name} ${c.coup}`}
-                onClick={() => show(player)}
+                onClick={() => {
+                  prepareCoup(player, ruler);
+                  show(player);
+                }}
               >
                 {c.coup}
               </button>

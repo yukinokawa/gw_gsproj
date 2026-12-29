@@ -30,7 +30,7 @@ export type Game = {
   status: "gathering" | "playing" | "ended";
   startedAt: number | null;
   endedAt: number | null;
-  /** 예시 친구가 있는 발표용 판인지 */
+  /** 예시 친구가 있는 연습용 판인지 */
   demo: boolean;
   kingId: string | null;
 };
