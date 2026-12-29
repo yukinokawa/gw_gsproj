@@ -89,8 +89,9 @@ export default function Page() {
             rename={rename}
             submit={async (photo) => {
               const result = await analyze(photo);
+              if (result && !result.seen) return false; // 한 명이 아니다
               const seen = result?.seen;
-              // 읽지 못하면 무작위 카드가 나온다. 안내와 버튼은 3-4에서 붙인다
+              // 제미나이가 답하지 않으면 안내 없이 무작위 카드가 나온다
               keep(
                 seen
                   ? makeCard(
@@ -100,6 +101,11 @@ export default function Page() {
                     )
                   : drawCard(nick, readings),
               );
+              go("card");
+              return true;
+            }}
+            draw={() => {
+              keep(drawCard(nick, readings));
               go("card");
             }}
           />

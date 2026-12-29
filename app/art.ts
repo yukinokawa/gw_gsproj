@@ -71,3 +71,9 @@ export const faces = ["( -_-)", "( ._.)", "( ^o^)"];
 export const appraiser = String.raw` .---.
 ( o.o )
  > ^ <Q`;
+
+/** 얼굴을 찾지 못했을 때 (화면기획서 "예외 상황") */
+export const nobody = String.raw`.---------.
+|  ?   ?  |
+|    ?    |
+'---------'`;

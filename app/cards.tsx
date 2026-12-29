@@ -3,7 +3,7 @@ import { Camera } from "lucide-react";
 import { NAME_MAX, traitPoints } from "@/lib/game/cards";
 import { isExampleName } from "@/lib/game/room";
 import type { Card as CardData } from "@/lib/game/types";
-import { appraiser, arts } from "./art";
+import { appraiser, arts, nobody } from "./art";
 import { c, type Go } from "./copy";
 import { Art, Heading, Meter, Rule } from "./shared";
 
@@ -83,7 +83,12 @@ function usePhoto() {
       fail(true);
     }
   }
-  return { photo, failed, choose };
+  /** 사람이 한 명이 아니라서 쓸 수 없는 사진을 치운다 */
+  function reject() {
+    set(null);
+    fail(true);
+  }
+  return { photo, failed, choose, reject };
 }
 
 /** 제미나이의 답을 기다리는 동안 보인다. 길어도 10초다. */
@@ -123,29 +128,36 @@ export function Form({
   nick,
   rename,
   submit,
+  draw,
 }: {
   go: Go;
   nick: string;
   rename: (nick: string) => void;
-  submit: (photo: File) => void;
+  /** 카드를 만들었으면 true, 얼굴을 찾지 못했으면 false */
+  submit: (photo: File) => Promise<boolean>;
+  draw: () => void;
 }) {
-  const { photo, failed, choose } = usePhoto(),
+  const { photo, failed, choose, reject } = usePhoto(),
     [agreed, agree] = useState(false),
     [busy, wait] = useState(false),
     picker = useRef<HTMLInputElement>(null);
-  const taken = isExampleName(nick);
+  const taken = isExampleName(nick),
+    named = !!nick.trim() && !taken;
   if (busy) return <Waiting />;
   return (
     <div className="screen">
       <Heading back={() => go("home")}>{c.form}</Heading>
       <form
         className="stack text-left"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
           if (!photo) return;
           wait(true);
           window.scrollTo(0, 0);
-          submit(photo.file);
+          if (await submit(photo.file)) return;
+          reject();
+          agree(false);
+          wait(false);
         }}
       >
         <label>
@@ -166,21 +178,29 @@ export function Form({
         )}
         <h3>{c.photo}</h3>
         <div className="border border-dashed border-muted bg-card p-4 text-center">
-          {photo ? (
-            <img
-              src={photo.url}
-              alt={c.preview}
-              className="mx-auto max-h-56 max-w-full object-contain"
-            />
+          {failed ? (
+            <div className="mb-4 stack" role="alert">
+              <div>
+                <Art size={20}>{nobody}</Art>
+              </div>
+              <h3>{c.noFace}</h3>
+              <p className="text-balance">{c.noFaceNext}</p>
+              <p className="note">{c.noFaceJoke}</p>
+            </div>
           ) : (
-            <Camera className="mx-auto" size={40} aria-hidden />
+            <>
+              {photo ? (
+                <img
+                  src={photo.url}
+                  alt={c.preview}
+                  className="mx-auto max-h-56 max-w-full object-contain"
+                />
+              ) : (
+                <Camera className="mx-auto" size={40} aria-hidden />
+              )}
+              <p className="my-2 text-balance">{c.own}</p>
+            </>
           )}
-          {failed && (
-            <p className="mt-2 text-primary" role="alert">
-              {c.noFace}
-            </p>
-          )}
-          <p className="my-2 text-balance">{c.own}</p>
           <input
             ref={picker}
             type="file"
@@ -199,23 +219,31 @@ export function Form({
             {photo || failed ? c.again : c.upload}
           </button>
         </div>
-        <p className="note">{c.privacy}</p>
-        <label className="flex min-h-12 cursor-pointer items-center gap-3">
-          <input
-            type="checkbox"
-            className="!min-h-0 !w-5 h-5 shrink-0 accent-primary"
-            checked={agreed}
-            onChange={(e) => agree(e.target.checked)}
-          />
-          <span>{c.agree}</span>
-        </label>
-        <p className="note text-center">{c.age}</p>
-        <button
-          className="primary"
-          disabled={!nick.trim() || taken || !photo || !agreed}
-        >
-          {c.submit}
-        </button>
+        {failed ? (
+          <button type="button" disabled={!named} onClick={draw}>
+            {c.draw}
+          </button>
+        ) : (
+          <>
+            <p className="note">{c.privacy}</p>
+            <label className="flex min-h-12 cursor-pointer items-center gap-3">
+              <input
+                type="checkbox"
+                className="!min-h-0 !w-5 h-5 shrink-0 accent-primary"
+                checked={agreed}
+                onChange={(e) => agree(e.target.checked)}
+              />
+              <span>{c.agree}</span>
+            </label>
+            <p className="note text-center">{c.age}</p>
+            <button
+              className="primary"
+              disabled={!named || !photo || !agreed}
+            >
+              {c.submit}
+            </button>
+          </>
+        )}
       </form>
     </div>
   );
