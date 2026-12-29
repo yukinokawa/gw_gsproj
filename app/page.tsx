@@ -86,7 +86,8 @@ export default function Page() {
             go={go}
             nick={nick}
             rename={rename}
-            draw={() => {
+            // 사진은 3-2에서 제미나이로 보낸다. 그때까지는 무작위 카드가 나온다
+            submit={() => {
               keep(drawCard(nick, readings));
               go("card");
             }}

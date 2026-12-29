@@ -1,3 +1,5 @@
+import { useEffect, useRef, useState } from "react";
+import { Camera } from "lucide-react";
 import { NAME_MAX, traitPoints } from "@/lib/game/cards";
 import { isExampleName } from "@/lib/game/room";
 import type { Card as CardData } from "@/lib/game/types";
@@ -52,25 +54,52 @@ export function Card({
           {c.create}
           <small>{c.owner}</small>
         </button>
-        {/* 3-1에서 사진 칸이 생기면 "다른 사진 올리기"로 바꾼다 */}
-        <button onClick={() => go("form")}>{c.back}</button>
+        <button onClick={() => go("form")}>{c.again}</button>
       </footer>
     </div>
   );
 }
 
-/** 임시 모양. 사진 칸, 안내, 확인 체크는 3-1에서 붙인다. */
+/** 고른 사진. 브라우저의 메모리에만 있고, 이 화면을 떠나면 사라진다. */
+function usePhoto() {
+  const [photo, set] = useState<{ file: File; url: string } | null>(null),
+    [failed, fail] = useState(false);
+  const url = photo?.url;
+  useEffect(() => {
+    if (url) return () => URL.revokeObjectURL(url);
+  }, [url]);
+  async function choose(file: File) {
+    const url = URL.createObjectURL(file);
+    try {
+      const image = new Image();
+      image.src = url;
+      await image.decode();
+      set({ file, url });
+      fail(false);
+    } catch {
+      // 열 수 없는 파일
+      URL.revokeObjectURL(url);
+      set(null);
+      fail(true);
+    }
+  }
+  return { photo, failed, choose };
+}
+
 export function Form({
   go,
   nick,
   rename,
-  draw,
+  submit,
 }: {
   go: Go;
   nick: string;
   rename: (nick: string) => void;
-  draw: () => void;
+  submit: (photo: File) => void;
 }) {
+  const { photo, failed, choose } = usePhoto(),
+    [agreed, agree] = useState(false),
+    picker = useRef<HTMLInputElement>(null);
   const taken = isExampleName(nick);
   return (
     <div className="screen">
@@ -79,7 +108,7 @@ export function Form({
         className="stack text-left"
         onSubmit={(e) => {
           e.preventDefault();
-          draw();
+          if (photo) submit(photo.file);
         }}
       >
         <label>
@@ -98,8 +127,57 @@ export function Form({
             {c.taken}
           </p>
         )}
-        <button className="primary" disabled={!nick.trim() || taken}>
-          {c.draw}
+        <h3>{c.photo}</h3>
+        <div className="border border-dashed border-muted bg-card p-4 text-center">
+          {photo ? (
+            <img
+              src={photo.url}
+              alt={c.preview}
+              className="mx-auto max-h-56 max-w-full object-contain"
+            />
+          ) : (
+            <Camera className="mx-auto" size={40} aria-hidden />
+          )}
+          {failed && (
+            <p className="mt-2 text-primary" role="alert">
+              {c.noFace}
+            </p>
+          )}
+          <p className="my-2 text-balance">{c.own}</p>
+          <input
+            ref={picker}
+            type="file"
+            accept="image/*"
+            aria-label={c.upload}
+            hidden
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              e.target.value = ""; // 같은 파일을 다시 골라도 알 수 있게 비운다
+              if (!file) return;
+              agree(false);
+              choose(file);
+            }}
+          />
+          <button type="button" onClick={() => picker.current?.click()}>
+            {photo || failed ? c.again : c.upload}
+          </button>
+        </div>
+        <p className="note">{c.privacy}</p>
+        <label className="flex min-h-12 cursor-pointer items-center gap-3">
+          <input
+            type="checkbox"
+            className="!min-h-0 !w-5 h-5 shrink-0 accent-primary"
+            checked={agreed}
+            onChange={(e) => agree(e.target.checked)}
+          />
+          <span>{c.agree}</span>
+        </label>
+        <p className="note text-center">{c.age}</p>
+        <button
+          className="primary"
+          disabled={!nick.trim() || taken || !photo || !agreed}
+        >
+          {c.submit}
         </button>
       </form>
     </div>
