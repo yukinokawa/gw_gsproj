@@ -1,7 +1,7 @@
 "use client";
 import { useState, useCallback } from "react";
 import { IdCard } from "lucide-react";
-import { drawCard } from "@/lib/game/cards";
+import { drawCard, makeCard } from "@/lib/game/cards";
 import { coup, startGame } from "@/lib/game/duel";
 import { endGame } from "@/lib/game/final";
 import { pardon } from "@/lib/game/pardon";
@@ -13,6 +13,7 @@ import { c, readings, type Screen, type Go } from "./copy";
 import { faces, king } from "./art";
 import { Art, Rule } from "./shared";
 import { Form, Card } from "./cards";
+import { analyze } from "./photo";
 import { Board, Lobby } from "./board";
 import { First, Duel, Final } from "./results";
 
@@ -86,9 +87,15 @@ export default function Page() {
             go={go}
             nick={nick}
             rename={rename}
-            // 사진은 3-2에서 제미나이로 보낸다. 그때까지는 무작위 카드가 나온다
-            submit={() => {
-              keep(drawCard(nick, readings));
+            submit={async (photo, signal) => {
+              const seen = await analyze(photo, signal);
+              if (signal.aborted) return; // 기다리다 뒤로 갔다
+              // 읽지 못하면 무작위 카드가 나온다. 안내와 버튼은 3-4에서 붙인다
+              keep(
+                seen
+                  ? makeCard(nick, seen, readings)
+                  : drawCard(nick, readings),
+              );
               go("card");
             }}
           />

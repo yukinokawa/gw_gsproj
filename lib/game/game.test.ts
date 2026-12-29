@@ -1,7 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { readings } from "../../app/copy.ts";
-import { cardScore, drawCard, kinds, points } from "./cards.ts";
+import {
+  cardScore,
+  drawCard,
+  kinds,
+  makeCard,
+  parseSeen,
+  points,
+} from "./cards.ts";
 import { memoryStore } from "./store.ts";
 import type { Match } from "./types.ts";
 
@@ -64,4 +71,42 @@ test("저장 창구는 저장한 판을 돌려주고 지우면 비운다", async
   assert.equal((await store.load())?.game.status, "gathering");
   await store.clear();
   assert.equal(await store.load(), null);
+});
+
+test("사진에서 읽은 것으로 카드를 만들고 점수는 점수표로 매긴다", () => {
+  const seen = parseSeen({
+    people: "한 명",
+    expression: "활짝 웃음",
+    pose: "브이",
+    prop: "숟가락",
+    kind: "밥때만 오는 대감",
+    score: 99,
+  });
+  assert.ok(seen);
+  const card = makeCard(" 총무 ", seen, readings);
+  assert.deepEqual(card, {
+    name: "총무",
+    expression: "활짝 웃음",
+    pose: "브이",
+    prop: "숟가락",
+    kind: "밥때만 오는 대감",
+    score: 12,
+    reading: readings["밥때만 오는 대감"],
+    random: false,
+  });
+});
+
+test("보기에 없는 값이 하나라도 있으면 받지 않는다", () => {
+  const good = {
+    expression: "놀람",
+    pose: "없음",
+    prop: "커피",
+    kind: "말만 앞선 선비",
+  };
+  assert.ok(parseSeen(good));
+  for (const field of Object.keys(good)) {
+    assert.equal(parseSeen({ ...good, [field]: "toString" }), null);
+    assert.equal(parseSeen({ ...good, [field]: undefined }), null);
+  }
+  for (const answer of [null, "글", [], {}]) assert.equal(parseSeen(answer), null);
 });
