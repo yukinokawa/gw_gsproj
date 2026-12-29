@@ -1,11 +1,12 @@
 "use client";
 import { useState, useCallback } from "react";
-import { IdCard, ScrollText } from "lucide-react";
-import { c, type Screen, type Go } from "./copy";
-import { faces, king, people, initial } from "./mock";
+import { IdCard } from "lucide-react";
+import { drawCard } from "@/lib/game/cards";
+import type { Card as CardData } from "@/lib/game/types";
+import { c, readings, type Screen, type Go } from "./copy";
+import { faces, king, initial } from "./mock";
 import { Art, Rule } from "./shared";
-import { Draft } from "./draft";
-import { Form, Waiting, Card } from "./cards";
+import { Form, Card } from "./cards";
 import { Board, Lobby } from "./board";
 import { First, Duel, Final } from "./results";
 
@@ -50,21 +51,20 @@ function Home({ go }: { go: Go }) {
           <IdCard />
           {c.make}
         </button>
-        <button onClick={() => go("board")}>
-          <ScrollText />
-          {c.open}
-        </button>
-        <p className="note">{c.only}</p>
       </footer>
     </div>
   );
 }
 export default function Page() {
-  const [route, set] = useState<{ screen: Screen; visit:number }>({ screen: "home", visit:0 }),
-    [name, rename] = useState(people[0].name),
+  const [route, set] = useState<{ screen: Screen; visit: number }>({
+      screen: "home",
+      visit: 0,
+    }),
+    [nick, rename] = useState(""),
+    [card, keep] = useState<CardData | null>(null),
     [ids, choose] = useState(initial);
   const go = useCallback((screen: Screen) => {
-    set(previous=>({screen, visit:previous.visit+1}));
+    set((previous) => ({ screen, visit: previous.visit + 1 }));
     window.scrollTo(0, 0);
   }, []);
   const screen = route.screen;
@@ -73,19 +73,23 @@ export default function Page() {
       case "home":
         return <Home go={go} />;
       case "form":
-      case "uploaded":
-      case "error":
-        return <Form screen={screen} go={go} onName={rename} />;
-      case "wait":
-        return <Waiting go={go} />;
+        return (
+          <Form
+            go={go}
+            nick={nick}
+            rename={rename}
+            draw={() => {
+              keep(drawCard(nick, readings));
+              go("card");
+            }}
+          />
+        );
       case "card":
-        return <Card go={go} name={name} />;
+        return card && <Card go={go} card={card} />;
       case "room":
-      case "locked":
         return (
           <Lobby
             go={go}
-            locked={screen === "locked"}
             start={(list) => {
               choose(list);
               go("first");
@@ -93,17 +97,9 @@ export default function Page() {
           />
         );
       case "board":
-      case "confirm":
-      case "end":
-        return <Board go={go} screen={screen} />;
+        return <Board go={go} />;
       case "first":
-      case "full":
-        return (
-          <First
-            go={go}
-            ids={screen === "full" ? people.map((_, i) => i) : ids}
-          />
-        );
+        return <First go={go} ids={ids} />;
       case "final":
         return <Final />;
       default:
@@ -111,17 +107,8 @@ export default function Page() {
     }
   }
   return (
-    <>
-      <main key={route.visit} className="ornament">
-        {render()}
-      </main>
-      <Draft
-        go={(s) => {
-          rename(people[0].name);
-          choose(initial);
-          go(s);
-        }}
-      />
-    </>
+    <main key={route.visit} className="ornament">
+      {render()}
+    </main>
   );
 }

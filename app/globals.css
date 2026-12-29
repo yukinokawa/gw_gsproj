@@ -455,38 +455,6 @@
   transform: translateX(-50%);
   width: max-content;
 }
-aside {
-  position: fixed;
-  right: 18px;
-  top: 16px;
-  z-index: 5;
-}
-.trigger {
-  font-size: 14px;
-  color: var(--color-muted);
-  border-color: var(--color-border);
-  min-height: 48px;
-  padding: 8px 12px;
-}
-.trigger svg {
-  width: 15px;
-}
-nav {
-  position: absolute;
-  right: 0;
-  top: 50px;
-  display: grid;
-  width: min(350px, 94vw);
-  grid-template-columns: 1fr 1fr;
-  max-height: 75svh;
-  overflow: auto;
-  border: 1px solid var(--color-muted);
-  background: var(--color-card);
-}
-nav button {
-  border-color: var(--color-border);
-  font-size: 14px;
-}
 @keyframes arrive {
   from {
     opacity: 0;
@@ -509,29 +477,12 @@ nav button {
   }
 }
 @media (max-width: 680px) {
-  aside {
-    top: 0;
-    right: 9px;
-  }
-  .trigger {
-    font-size: 12px;
-    padding: 0 8px;
-    min-height: 48px;
-    background: none;
-    border: none;
-    align-items: start;
-    padding-top: 9px;
-    gap: 3px;
-  }
   .screen {
     padding-top: 42px;
     padding-bottom: 28px;
   }
   .home {
     padding-top: 49px;
-  }
-  nav {
-    top: 35px;
   }
 }
 @media (max-width: 360px) {

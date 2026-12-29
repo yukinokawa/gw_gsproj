@@ -1,17 +1,15 @@
 import { useEffect, useRef, useState } from "react";
-import { c, type Go, type Screen } from "./copy";
+import { c, type Go } from "./copy";
 import { people, initial, king, clock, island } from "./mock";
 import { Art, Heading, Meter } from "./shared";
 export function Lobby({
   go,
-  locked,
   start,
 }: {
   go: Go;
-  locked: boolean;
   start: (ids: number[]) => void;
 }) {
-  const [ids, set] = useState(locked ? [1, 3] : initial),
+  const [ids, set] = useState(initial),
     [text, input] = useState("");
   function add() {
     const remaining = people.map((_, i) => i).filter((i) => !ids.includes(i)),
@@ -113,10 +111,8 @@ function Confirm({ id, close, go }: { id: number; close: () => void; go: Go }) {
     </dialog>
   );
 }
-export function Board({ go, screen }: { go: Go; screen: Screen }) {
-  const [modal, show] = useState<number | null>(
-      screen === "confirm" ? 3 : screen === "end" ? -1 : null,
-    ),
+export function Board({ go }: { go: Go }) {
+  const [modal, show] = useState<number | null>(null),
     [free, pardon] = useState(false),
     [toast, notify] = useState(false);
   useEffect(() => {

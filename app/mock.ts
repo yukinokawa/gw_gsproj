@@ -1,72 +1,23 @@
+import type { Kind } from "@/lib/game/cards";
+import { arts } from "./art";
+
+// 화면 3부터는 아직 시안이다. 1-2부터 실제 데이터로 바꾸면서 지운다.
+const person = (name: string, role: Kind, score: number) => ({
+  name,
+  role,
+  score,
+  ...arts[role],
+});
 export const people = [
-  {
-    name: "밥도둑",
-    role: "밥때만 오는 대감",
-    score: 12,
-    face: "( ^q^ )",
-    art: String.raw`   _____
-  |     |
-==============
-  ( ^q^ )
- \_______/`,
-  },
-  {
-    name: "읽씹러",
-    role: "잠행 중인 암행어사",
-    score: 11,
-    face: "(#-_-#)",
-    art: String.raw`    ___
-   |   |
-===========
-  (#-_-#)   1
-  /|   |\ `.trimEnd(),
-  },
-  {
-    name: "지각왕",
-    role: "늦잠 자는 파발꾼",
-    score: 10,
-    face: "( u_u )",
-    art: String.raw`          z
-        z
-  ( u_u )
-/~~~~~~~~~\ `.trimEnd(),
-  },
-  {
-    name: "총무",
-    role: "눈치 백단 내관",
-    score: 9,
-    face: "( <.< )",
-    art: String.raw`   .---.
-  _|___|_
-  ( <.< )
-  /|   |\ `.trimEnd(),
-  },
-  {
-    name: "팀플유령",
-    role: "말만 앞선 선비",
-    score: 8,
-    face: "( ^O^ )",
-    art: String.raw`    ___
-   |   |
-===========
-  ( ^O^ )  bla
-  /|   |\  bla`,
-  },
-  {
-    name: "과탑",
-    role: "벼락치기 장원급제",
-    score: 7,
-    face: "( @_@ )",
-    art: String.raw`    * *
-  __\|/__
-  ( @_@ )  D-0
-  /|###|\ `.trimEnd(),
-  },
+  person("밥도둑", "밥때만 오는 대감", 12),
+  person("읽씹러", "잠행 중인 암행어사", 11),
+  person("지각왕", "늦잠 자는 파발꾼", 10),
+  person("총무", "눈치 백단 내관", 9),
+  person("팀플유령", "말만 앞선 선비", 8),
+  person("과탑", "벼락치기 장원급제", 7),
+  person("새내기", "말만 앞선 선비", 6),
+  person("야행성", "늦잠 자는 파발꾼", 5),
 ];
-people.push(
-  { ...people[4], name: "새내기", score: 6 },
-  { ...people[2], name: "야행성", score: 5 },
-);
 export const king = (i?: number) =>
   String.raw`     _   _
     ( \_/ )
@@ -79,8 +30,7 @@ export const faces = ["( -_-)", "( ._.)", "( ^o^)"];
 export const island = String.raw`   ( T_T )
 ~~/_______\~~
  ~~~  ~~~~`;
-export const scores = [5, 3, 4],
-  initial = [0, 1, 2, 3, 4],
+export const initial = [0, 1, 2, 3, 4],
   clock = "05:25:00";
 export const ranks = [
   [1, 18, 29],
@@ -93,13 +43,6 @@ export const ranks = [
   [7, 1, 6],
 ];
 export const fights = {
-  win: {
-    a: [0, 17, 29],
-    b: [1, 4, 15],
-    won: true,
-    line: "읽씹러, 5시간 20분 천하로 막 내려",
-  },
-  lose: { a: [2, 6, 16], b: [1, 9, 20], won: false },
   host: {
     a: [3, 13, 22],
     b: [0, 2, 14],

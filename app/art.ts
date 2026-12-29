@@ -1,0 +1,50 @@
+import type { Kind } from "@/lib/game/cards";
+
+// 카드 6종의 얼굴 그림 (화면기획서 2-4)
+export const arts: Record<Kind, { face: string; art: string }> = {
+  "밥때만 오는 대감": {
+    face: "( ^q^ )",
+    art: String.raw`   _____
+  |     |
+==============
+  ( ^q^ )
+ \_______/`,
+  },
+  "잠행 중인 암행어사": {
+    face: "(#-_-#)",
+    art: String.raw`    ___
+   |   |
+===========
+  (#-_-#)   1
+  /|   |\ `.trimEnd(),
+  },
+  "늦잠 자는 파발꾼": {
+    face: "( u_u )",
+    art: String.raw`          z
+        z
+  ( u_u )
+/~~~~~~~~~\ `.trimEnd(),
+  },
+  "눈치 백단 내관": {
+    face: "( <.< )",
+    art: String.raw`   .---.
+  _|___|_
+  ( <.< )
+  /|   |\ `.trimEnd(),
+  },
+  "말만 앞선 선비": {
+    face: "( ^O^ )",
+    art: String.raw`    ___
+   |   |
+===========
+  ( ^O^ )  bla
+  /|   |\  bla`,
+  },
+  "벼락치기 장원급제": {
+    face: "( @_@ )",
+    art: String.raw`    * *
+  __\|/__
+  ( @_@ )  D-0
+  /|###|\ `.trimEnd(),
+  },
+};
