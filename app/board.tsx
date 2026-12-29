@@ -7,6 +7,7 @@ import {
 import { boardOf, duration } from "@/lib/game/board";
 import type { Match, Player } from "@/lib/game/types";
 import { arts, island, king } from "./art";
+import { chronicle } from "./chronicle";
 import { prepareCoup } from "./coup";
 import { c, type Go } from "./copy";
 import { Art, Heading, Meter } from "./shared";
@@ -225,7 +226,10 @@ export function Board({
       <footer>
         <button
           className="plain note mx-auto underline"
-          onClick={() => show("end")}
+          onClick={() => {
+            chronicle(match);
+            show("end");
+          }}
         >
           {c.end}
         </button>

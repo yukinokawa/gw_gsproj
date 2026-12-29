@@ -64,3 +64,10 @@ export function Meter({ value, max = 5 }: { value: number; max?: number }) {
     </div>
   );
 }
+/** 13:05처럼 쓴 시각 */
+export function clock(at: number) {
+  const time = new Date(at);
+  return [time.getHours(), time.getMinutes()]
+    .map((part) => String(part).padStart(2, "0"))
+    .join(":");
+}

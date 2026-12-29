@@ -5,8 +5,9 @@ import { finalResult } from "@/lib/game/final";
 import type { Match, Player } from "@/lib/game/types";
 import { arts, island, king } from "./art";
 import { c, coupLines, type Go } from "./copy";
+import { chronicle } from "./chronicle";
 import { coupText } from "./coup";
-import { Art, Heading, Rule } from "./shared";
+import { Art, clock, Heading, Rule } from "./shared";
 
 /** 화면 높이에 맞춰 작은 값과 큰 값 사이를 고른다. globals.css의 .popup을 본다. */
 const fit = (small: number, large: number) =>
@@ -237,11 +238,32 @@ export function First({ go, match }: { go: Go; match: Match }) {
     </div>
   );
 }
-function clock(at: number) {
-  const time = new Date(at);
-  return [time.getHours(), time.getMinutes()]
-    .map((part) => String(part).padStart(2, "0"))
-    .join(":");
+/** 실록 한 문장. 3초 안에 오지 않으면 준비된 한 줄을 쓰고, 그 뒤에는 바꾸지 않는다. */
+function Chronicle({ match, ready }: { match: Match; ready: string }) {
+  const [text, set] = useState<string | null>(null);
+  useEffect(() => {
+    let open = true;
+    const show = (value: string | null) => {
+      if (open) set(value ?? ready);
+      open = false;
+    };
+    chronicle(match).then(show);
+    const timer = setTimeout(() => show(null), 3000);
+    return () => {
+      open = false;
+      clearTimeout(timer);
+    };
+  }, [match, ready]);
+  return (
+    <p
+      className="text-balance"
+      role="status"
+      // 긴 실록은 작은 화면에서 두 줄에 들어가게 줄인다
+      style={text && text.length > 25 ? { fontSize: fit(12, 16) } : undefined}
+    >
+      {text ?? c.lines[0]}
+    </p>
+  );
 }
 export function Final({
   match,
@@ -268,13 +290,16 @@ export function Final({
         <h2>
           {c.last} {winner.player.name}
         </h2>
-        <p>
-          {neverFell
-            ? c.kept
-            : alone
-              ? c.hog
-              : `${duration(winner.time)} ${c.short}`}
-        </p>
+        <Chronicle
+          match={match}
+          ready={
+            neverFell
+              ? c.kept
+              : alone
+                ? c.hog
+                : `${duration(winner.time)} ${c.short}`
+          }
+        />
         {/* 승자가 가장 오래 왕이었으면 두 칸을 합친다 */}
         {alone && (
           <p>
