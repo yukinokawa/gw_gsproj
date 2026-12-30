@@ -8,7 +8,8 @@ export type Screen =
   | "first"
   | "board"
   | "duel"
-  | "final";
+  | "final"
+  | "guestbook";
 export type Go = (screen: Screen) => void;
 export const c = {
   seal: '인',
@@ -127,6 +128,22 @@ export const c = {
   unused: "역모권 미사용. 끝까지 유령",
   new: "새 판 시작",
   tomorrow: "내일부터 열려요",
+  book: "방명록",
+  bookTitle: "상소를 올리시오",
+  bookSub: "읽씹은 안 하는데 답장도 없다",
+  bookHint: "하고 싶은 말을 써 주세요",
+  bookNote:
+    "이름 없이 남고 누구나 볼 수 있어요. 남긴 글은 직접 지울 수 없으니 개인정보는 쓰지 마세요.",
+  bookSend: "남기기",
+  bookSending: "남기는 중",
+  bookBusy:
+    "같은 글이 방금 올라왔거나 글이 한꺼번에 몰렸어요. 잠시 뒤에 다시 남겨 주세요.",
+  bookFailed: "글을 남기지 못했어요. 잠시 뒤에 다시 눌러 주세요.",
+  bookList: "올라온 상소",
+  bookLoading: "불러오는 중이에요",
+  bookEmpty: "아직 올라온 상소가 없어요",
+  bookLost: "글을 불러오지 못했어요. 잠시 뒤에 다시 불러와 주세요.",
+  bookReload: "다시 불러오기",
 };
 
 // 준비된 풀이 (MVP 기획서 5-3). AI가 답하지 않을 때와 무작위 카드에 쓴다.

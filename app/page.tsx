@@ -15,6 +15,7 @@ import { Form, Card } from "./cards";
 import { analyze } from "./photo";
 import { Board, Lobby } from "./board";
 import { First, Duel, Final } from "./results";
+import { Guestbook } from "./guestbook";
 
 const { play, reset } = createSession(memoryStore());
 
@@ -41,6 +42,12 @@ function Home({ go }: { go: Go }) {
           </span>
         </h1>
         <p className="mt-2 text-muted">{c.sub}</p>
+        <button
+          className="plain absolute right-6 top-3 text-[15px]"
+          onClick={() => go("guestbook")}
+        >
+          {c.book}
+        </button>
       </header>
       <section>
         <div className="bubble king">{c.ask}</div>
@@ -86,6 +93,8 @@ export default function Page() {
     switch (screen) {
       case "home":
         return <Home go={go} />;
+      case "guestbook":
+        return <Guestbook go={go} />;
       case "form":
         return (
           <Form

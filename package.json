@@ -8,11 +8,13 @@
     "build": "next build",
     "start": "next start",
     "test": "node --test",
+    "setup:guestbook": "node --env-file=.env.local scripts/guestbook-setup.ts",
     "check:gemini": "node --env-file=.env scripts/gemini-check.ts"
   },
   "dependencies": {
     "@fontsource-variable/noto-sans-kr": "^6.0.0",
     "@fontsource/gowun-batang": "^6.0.0",
+    "@neondatabase/serverless": "^1.2.2",
     "lucide-react": "^1.16.0",
     "next": "16.4.6",
     "react": "^19",
