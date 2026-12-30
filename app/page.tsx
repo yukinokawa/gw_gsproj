@@ -3,6 +3,7 @@ import { useState, useCallback } from "react";
 import { drawCard, makeCard, type Kind } from "@/lib/game/cards";
 import { coup, startGame } from "@/lib/game/duel";
 import { endGame } from "@/lib/game/final";
+import { keepLine } from "@/lib/game/line";
 import { pardon } from "@/lib/game/pardon";
 import { addExample, openRoom, removePlayer } from "@/lib/game/room";
 import { createSession } from "@/lib/game/session";
@@ -16,6 +17,11 @@ import { Board, Lobby } from "./board";
 import { First, Duel, Final } from "./results";
 
 const { play, reset } = createSession(memoryStore());
+
+/** 화면은 이미 문구를 보여주고 있으므로 다시 그리지 않고 저장만 한다. */
+const saveLine = (eventId: string, line: string) => {
+  void play((match) => keepLine(match!, eventId, line));
+};
 
 /** 답글을 다는 신하들. 문구는 copy.ts의 replies와 순서가 같다. */
 const courtiers: Kind[] = [
@@ -39,7 +45,7 @@ function Home({ go }: { go: Go }) {
       <section>
         <div className="bubble king">{c.ask}</div>
         <div className="flex justify-center">
-          <AnyKing size={164} label={c.king} />
+          <AnyKing size="clamp(164px, 28svh, 236px)" label={c.king} />
         </div>
         <div className="stack mt-4">
           {courtiers.map((kind, i) => (
@@ -169,6 +175,7 @@ export default function Page() {
           match && (
             <Final
               match={match}
+              keep={saveLine}
               restart={async () => {
                 await reset();
                 show(null);
@@ -180,7 +187,7 @@ export default function Page() {
           )
         );
       case "duel":
-        return match && <Duel go={go} match={match} />;
+        return match && <Duel go={go} match={match} keep={saveLine} />;
     }
   }
   return (

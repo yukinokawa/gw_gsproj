@@ -46,6 +46,7 @@ export type GameEvent = {
   rolls: (Luck & { total: number })[];
   /** 첫 대결이 동점일 때 다시 뽑은 운. 한 번에 한 묶음이다 */
   rerolls: Luck[][];
+  /** 화면에 보인 문구. 역모는 도발과 속보를 줄바꿈으로 잇고, 종료는 실록이다. 나머지는 null이다 */
   line: string | null;
 };
 

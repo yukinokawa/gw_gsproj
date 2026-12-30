@@ -105,7 +105,7 @@ const looks: Record<Kind, Look> = {
       <>
         <circle cx="86" cy="107" r="10" fill={gold} />
         <path d="M81 109q1-7 6-7l4 3-4 1v4" strokeWidth={2} />
-        <text x="104" y="84" fontSize="20" fontWeight="700" fill={blue} stroke="none" textAnchor="middle">
+        <text x="104" y="84" fontSize="20" fontWeight="700" fill={ink} stroke="none" textAnchor="middle">
           1
         </text>
       </>

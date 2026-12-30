@@ -94,7 +94,7 @@ function Confirm({
         </h2>
         {about !== "end" && (
           <>
-            <p className="mt-2 text-balance text-base">{c.warning}</p>
+            <p className="mt-2 whitespace-pre-line text-base">{c.warning}</p>
             <div className="mt-4 flex items-center gap-3">
               <Portrait kind={about.kind} size={72} />
               <p className="font-serif font-bold">{c.guts}</p>
@@ -149,16 +149,14 @@ export function Board({
   }, [thanks]);
   return (
     <div className="screen">
-      <section className="paper flex items-center gap-4 p-4">
-        <Portrait kind={ruler.kind} king size={128} label={ruler.kind} />
-        <div className="min-w-0">
-          <p className="font-semibold text-seal">{c.king}</p>
-          <h1 className="break-all">{ruler.name}</h1>
-          <p className="tabular-nums">
-            {c.score} <b>{ruler.score}</b>
-          </p>
-          <Reign since={kingSince} />
-        </div>
+      <section className="paper flex flex-col items-center p-4 text-center">
+        <p className="font-semibold text-seal">{c.king}</p>
+        <Portrait kind={ruler.kind} king size={168} label={ruler.kind} />
+        <h1 className="ruler">{ruler.name}</h1>
+        <p className="tabular-nums">
+          {c.score} <b>{ruler.score}</b>
+        </p>
+        <Reign since={kingSince} />
       </section>
       <section>
         <h3>
@@ -207,6 +205,7 @@ export function Board({
         <h3>
           {c.island} {exiles.length}
         </h3>
+        {exiles.length === 0 && <p className="note mt-1">{c.vacant}</p>}
         {exiles.map((player) => (
           <div className="row" key={player.id}>
             <Island size={56} />

@@ -23,16 +23,18 @@ function Return({ go }: { go: Go }) {
     </footer>
   );
 }
+/** 화면에 보인 문구를 사건에 저장한다 */
+type Keep = (eventId: string, line: string) => void;
 type Side = { player: Player; luck: number; total: number };
-/** 겨루는 사람. 카드 점수에 부적의 운을 더한다. */
+/** 겨루는 사람. 4컷에서는 카드 점수에 부적의 운을 더해 한 장에 남긴다. */
 function Fighter({
   side: { player, luck, total },
-  cut,
+  done,
   title,
   children,
 }: {
   side: Side;
-  cut: number;
+  done: boolean;
   title: string;
   children: ReactNode;
 }) {
@@ -41,35 +43,57 @@ function Fighter({
       <p className="note">{title}</p>
       <h2 className="break-all">{player.name}</h2>
       <div className="my-1 flex justify-center">{children}</div>
-      <div className="flex items-center justify-center gap-2">
-        <div className="w-11">
-          <span className="note block">{c.base}</span>
-          <b className="big tabular-nums">{player.score}</b>
-        </div>
-        <span className={cut < 1 ? "invisible" : ""}>+</span>
-        <div
-          className={
-            "talisman slip " +
-            (cut < 1 ? "invisible" : cut === 1 ? "shaking" : "")
-          }
-        >
-          <span className="text-xs">{c.luck}</span>
-          <b className="big tabular-nums">{cut > 1 ? luck : "?"}</b>
-          <span className="text-xs">
-            {cut > 1 ? c.levels[luckLevel(luck)] : "\u00a0"}
-          </span>
-        </div>
-      </div>
-      <p className={"mt-1 " + (cut === 3 ? "" : "invisible")}>
-        {c.sum} <strong className="big tabular-nums">{total}</strong>
-      </p>
+      {done ? (
+        <>
+          <div className="flex items-center justify-center gap-2">
+            <div className="w-11">
+              <span className="note block">{c.base}</span>
+              <b className="big tabular-nums">{player.score}</b>
+            </div>
+            <span>+</span>
+            <Slip luck={luck} />
+          </div>
+          <p className="mt-1">
+            {c.sum} <strong className="big tabular-nums">{total}</strong>
+          </p>
+        </>
+      ) : (
+        <p>
+          {c.base} <b className="big tabular-nums">{player.score}</b>
+        </p>
+      )}
     </section>
   );
 }
+/** 부적. 운을 아직 모르면 ?를 쓰고 떤다. */
+function Slip({ luck, large }: { luck?: number; large?: boolean }) {
+  const hidden = luck === undefined;
+  return (
+    <div
+      className={
+        "talisman slip" + (large ? " large" : "") + (hidden ? " shaking" : "")
+      }
+    >
+      <span className="small">{c.luck}</span>
+      <b className="big tabular-nums">{hidden ? "?" : luck}</b>
+      <span className="small">
+        {hidden ? "\u00a0" : c.levels[luckLevel(luck)]}
+      </span>
+    </div>
+  );
+}
 /** 역모 네 컷. 카드 점수 → 운 뽑기 → 운 공개 → 결과 순서로 넘어간다. */
-export function Duel({ go, match }: { go: Go; match: Match }) {
+export function Duel({
+  go,
+  match,
+  keep,
+}: {
+  go: Go;
+  match: Match;
+  keep: Keep;
+}) {
   const [cut, set] = useState(0);
-  const { challenger, king: ruler, won, tied, reign } = lastCoup(match);
+  const { id, challenger, king: ruler, won, tied, reign } = lastCoup(match);
   // 1컷이 시작될 때까지 온 AI 문구만 쓴다. 도중에 글이 바뀌지 않게 한다
   const [taunt] = useState(
     () =>
@@ -82,12 +106,13 @@ export function Duel({ go, match }: { go: Go; match: Match }) {
     return () => clearTimeout(t);
   }, [cut]);
   const done = cut === 3;
-  const face = fit(76, 132);
+  // 1~3컷은 얼굴을 크게 보여주고, 4컷은 결과가 다 들어가게 줄인다
+  const face = done ? fit(76, 132) : `min(${fit(104, 150)}, 36vw)`;
   return (
     <div className="screen popup">
       <Heading>{c.duel}</Heading>
       <div className="relative grid grid-cols-2 gap-3">
-        <Fighter side={challenger} cut={cut} title={c.challenge}>
+        <Fighter side={challenger} done={done} title={c.challenge}>
           {done && !won ? (
             <Island size={face} label={c.island} />
           ) : (
@@ -102,7 +127,7 @@ export function Duel({ go, match }: { go: Go; match: Match }) {
         <span className="versus" aria-hidden>
           VS
         </span>
-        <Fighter side={ruler} cut={cut} title={c.king}>
+        <Fighter side={ruler} done={done} title={c.king}>
           <Portrait
             kind={ruler.player.kind}
             king={!(done && won)}
@@ -111,12 +136,18 @@ export function Duel({ go, match }: { go: Go; match: Match }) {
           />
         </Fighter>
       </div>
-      <div className="verdict" aria-live="polite">
-        {cut === 0 && (
-          <h2 className="text-balance">“{taunt}”</h2>
+      <div className={done ? "verdict" : "scene"} aria-live="polite">
+        {cut === 0 && <p className="bubble taunt">“{taunt}”</p>}
+        {(cut === 1 || cut === 2) && (
+          <>
+            <div className="grid grid-cols-2 justify-items-center gap-3">
+              <Slip large luck={cut === 2 ? challenger.luck : undefined} />
+              <Slip large luck={cut === 2 ? ruler.luck : undefined} />
+            </div>
+            {/* 3컷에서도 자리를 남겨 부적이 움직이지 않게 한다 */}
+            <h2 className={cut === 2 ? "invisible" : ""}>{c.roll}</h2>
+          </>
         )}
-        {cut === 1 && <h2>{c.roll}</h2>}
-        {cut === 2 && <h2>{c.luck}</h2>}
         {done && (
           <>
             <h2 className="stamp">{won ? c.success : c.fail}</h2>
@@ -126,6 +157,7 @@ export function Duel({ go, match }: { go: Go; match: Match }) {
                 challenger={challenger.player}
                 king={ruler.player}
                 result={won ? "won" : "lost"}
+                shown={(headline) => keep(id, `${taunt}\n${headline}`)}
               />
             </p>
             {won ? (
@@ -165,16 +197,20 @@ function Headline({
   challenger,
   king,
   result,
+  shown,
 }: {
   challenger: Player;
   king: Player;
   result: "won" | "lost";
+  shown: (text: string) => void;
 }) {
   const [text] = useState(
     () =>
       coupText(challenger, king)?.[result] ??
       coupLines[challenger.kind][result],
   );
+  // 4컷이 나올 때 한 번만 저장한다
+  useEffect(() => shown(text), []);
   return <b>{text}</b>;
 }
 function MeterSteps({ cut }: { cut: number }) {
@@ -200,7 +236,7 @@ export function First({ go, match }: { go: Go; match: Match }) {
         <span className="text-seal">{c.news}</span> {c.first}
       </h1>
       <div>
-        <div className="flex justify-center">
+        <div className="crest">
           <Portrait kind={winner.kind} king size={fit(84, 168)} />
         </div>
         <h2>
@@ -251,13 +287,24 @@ export function First({ go, match }: { go: Go; match: Match }) {
   );
 }
 /** 실록 한 문장. 3초 안에 오지 않으면 준비된 한 줄을 쓰고, 그 뒤에는 바꾸지 않는다. */
-function Chronicle({ match, ready }: { match: Match; ready: string }) {
+function Chronicle({
+  match,
+  ready,
+  keep,
+}: {
+  match: Match;
+  ready: string;
+  keep: Keep;
+}) {
   const [text, set] = useState<string | null>(null);
   useEffect(() => {
     let open = true;
     const show = (value: string | null) => {
-      if (open) set(value ?? ready);
+      if (!open) return;
       open = false;
+      const line = value ?? ready;
+      set(line);
+      keep(match.events[match.events.length - 1].id, line);
     };
     chronicle(match).then(show);
     const timer = setTimeout(() => show(null), 3000);
@@ -265,7 +312,7 @@ function Chronicle({ match, ready }: { match: Match; ready: string }) {
       open = false;
       clearTimeout(timer);
     };
-  }, [match, ready]);
+  }, [match, ready, keep]);
   return (
     <p
       className="text-balance"
@@ -279,9 +326,11 @@ function Chronicle({ match, ready }: { match: Match; ready: string }) {
 }
 export function Final({
   match,
+  keep,
   restart,
 }: {
   match: Match;
+  keep: Keep;
   restart: () => void;
 }) {
   const { winner, longest, neverFell, timeline, nameOf, unused } =
@@ -296,7 +345,7 @@ export function Final({
       </Heading>
       <section>
         <div className="bubble king">{c.innocent}</div>
-        <div className="flex justify-center">
+        <div className="crest">
           <Portrait
             kind={winner.player.kind}
             king
@@ -309,6 +358,7 @@ export function Final({
         </h2>
         <Chronicle
           match={match}
+          keep={keep}
           ready={
             neverFell
               ? c.kept

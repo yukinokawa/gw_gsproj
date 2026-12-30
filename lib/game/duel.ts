@@ -156,6 +156,7 @@ export function lastCoup(match: Match) {
       playerIds[0] === king.player.id,
   )!;
   return {
+    id: event.id,
     challenger,
     king,
     won: event.type === "coup-won",

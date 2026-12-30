@@ -7,7 +7,7 @@
   --color-muted: #655b4d;
   --color-border: #ddd0b5;
   --color-fill: rgb(31 27 22 / 0.07);
-  --color-primary: #4f7396;
+  --color-primary: #1f1b16;
   --color-seal: #b3261e;
   --color-talisman: #f6cb45;
   --color-talisman-ink: #96190f;
@@ -313,6 +313,12 @@
     gap: 12px;
     min-height: 60px;
   }
+  /* 왕의 별명. 8자도 한 줄에 들어온다 */
+  .ruler {
+    margin-top: 8px;
+    font-size: 34px;
+    line-height: 1.25;
+  }
   .toast {
     pointer-events: none;
     position: fixed;
@@ -393,6 +399,26 @@
     font-size: calc(22px + 8 * var(--s));
     line-height: 1.15;
   }
+  .slip .small {
+    font-size: 12px;
+  }
+  /* 2, 3컷의 부적. 화면에서 가장 크게 보인다 */
+  .slip.large {
+    width: calc(88px + 40 * var(--s));
+    height: calc(136px + 64 * var(--s));
+  }
+  .slip.large .small {
+    font-size: calc(16px + 4 * var(--s));
+  }
+  .slip.large .big {
+    font-size: calc(46px + 26 * var(--s));
+    line-height: 1.2;
+  }
+  .popup .crest {
+    display: flex;
+    justify-content: center;
+    margin-bottom: calc(4px + 8 * var(--s));
+  }
   .versus {
     position: absolute;
     top: 26%;
@@ -414,12 +440,42 @@
     align-content: center;
     min-height: calc(126px + 50 * var(--s));
   }
+  /* 1~3컷에서 한 가지만 크게 보여주는 자리 */
+  .scene {
+    flex: 1;
+    display: grid;
+    align-content: center;
+    gap: calc(12px + 12 * var(--s));
+  }
+  .scene:has(.taunt) {
+    align-content: start;
+    padding-top: calc(16px + 16 * var(--s));
+  }
+  .taunt {
+    align-self: start;
+    justify-self: center;
+    padding: calc(14px + 8 * var(--s)) 20px;
+    font: 700 calc(21px + 6 * var(--s)) / 1.4 var(--font-serif);
+    letter-spacing: -0.04em;
+    text-wrap: balance;
+  }
+  /* 도전자가 하는 말이라 왼쪽 카드를 가리킨다 */
+  .taunt::after {
+    content: "";
+    position: absolute;
+    top: -7px;
+    left: 24%;
+    width: 16px;
+    height: 16px;
+    background: inherit;
+    rotate: 45deg;
+  }
   .steps {
     display: flex;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    height: calc(62px + 14 * var(--s));
+    height: calc(28px + 8 * var(--s));
   }
   .event {
     display: flex;
