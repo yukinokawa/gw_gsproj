@@ -1,13 +1,13 @@
-import { Fragment, useEffect, useState } from "react";
+import { Fragment, useEffect, useState, type ReactNode } from "react";
 import { duration, fullDuration } from "@/lib/game/board";
 import { firstDuel, lastCoup, luckLevel } from "@/lib/game/duel";
 import { finalResult } from "@/lib/game/final";
 import type { Match, Player } from "@/lib/game/types";
-import { arts, island, king } from "./art";
+import { Island, Portrait } from "./art";
 import { c, coupLines, type Go } from "./copy";
 import { chronicle } from "./chronicle";
 import { coupText } from "./coup";
-import { Art, clock, Heading, Rule } from "./shared";
+import { clock, Heading } from "./shared";
 
 /** 화면 높이에 맞춰 작은 값과 큰 값 사이를 고른다. globals.css의 .popup을 본다. */
 const fit = (small: number, large: number) =>
@@ -24,43 +24,45 @@ function Return({ go }: { go: Go }) {
   );
 }
 type Side = { player: Player; luck: number; total: number };
+/** 겨루는 사람. 카드 점수에 부적의 운을 더한다. */
 function Fighter({
   side: { player, luck, total },
   cut,
   title,
-  art,
+  children,
 }: {
   side: Side;
   cut: number;
   title: string;
-  art: string;
+  children: ReactNode;
 }) {
   return (
-    <section className="fighter">
-      <p className="note tracking-widest">{title}</p>
+    <section className="fighter paper">
+      <p className="note">{title}</p>
       <h2 className="break-all">{player.name}</h2>
-      <div className="portrait">
-        <Art size={fit(10, 16)} label={player.kind}>
-          {art}
-        </Art>
-      </div>
-      <div className="scoreline">
-        {c.base}
-        <b>{player.score}</b>
-      </div>
-      <div className={cut < 1 ? "invisible" : ""}>
-        <div className="scoreline">
-          {c.luck}
-          <b className={cut === 1 ? "rolling" : ""}>
-            {cut > 1 ? `+${luck}` : "[ ?? ]"}
-          </b>
+      <div className="my-1 flex justify-center">{children}</div>
+      <div className="flex items-center justify-center gap-2">
+        <div className="w-11">
+          <span className="note block">{c.base}</span>
+          <b className="big tabular-nums">{player.score}</b>
         </div>
-        <div className="note">{cut > 1 ? c.levels[luckLevel(luck)] : " "}</div>
+        <span className={cut < 1 ? "invisible" : ""}>+</span>
+        <div
+          className={
+            "talisman slip " +
+            (cut < 1 ? "invisible" : cut === 1 ? "shaking" : "")
+          }
+        >
+          <span className="text-xs">{c.luck}</span>
+          <b className="big tabular-nums">{cut > 1 ? luck : "?"}</b>
+          <span className="text-xs">
+            {cut > 1 ? c.levels[luckLevel(luck)] : "\u00a0"}
+          </span>
+        </div>
       </div>
-      <div className="scoreline total">
-        {c.sum}
-        <strong>{cut === 3 ? total : " "}</strong>
-      </div>
+      <p className={"mt-1 " + (cut === 3 ? "" : "invisible")}>
+        {c.sum} <strong className="big tabular-nums">{total}</strong>
+      </p>
     </section>
   );
 }
@@ -80,40 +82,46 @@ export function Duel({ go, match }: { go: Go; match: Match }) {
     return () => clearTimeout(t);
   }, [cut]);
   const done = cut === 3;
-  const { kind } = challenger.player;
+  const face = fit(76, 132);
   return (
-    <div className="screen result popup">
+    <div className="screen popup">
       <Heading>{c.duel}</Heading>
       <div className="relative grid grid-cols-2 gap-3">
-        <Fighter
-          side={challenger}
-          cut={cut}
-          title={c.challenge}
-          art={!done ? arts[kind].art : won ? king(kind) : island}
-        />
-        <span className="vs font-serif">VS</span>
-        <Fighter
-          side={ruler}
-          cut={cut}
-          title={c.king}
-          art={
-            done && won
-              ? arts[ruler.player.kind].art
-              : king(ruler.player.kind)
-          }
-        />
+        <Fighter side={challenger} cut={cut} title={c.challenge}>
+          {done && !won ? (
+            <Island size={face} label={c.island} />
+          ) : (
+            <Portrait
+              kind={challenger.player.kind}
+              king={done && won}
+              size={face}
+              label={challenger.player.kind}
+            />
+          )}
+        </Fighter>
+        <span className="versus" aria-hidden>
+          VS
+        </span>
+        <Fighter side={ruler} cut={cut} title={c.king}>
+          <Portrait
+            kind={ruler.player.kind}
+            king={!(done && won)}
+            size={face}
+            label={ruler.player.kind}
+          />
+        </Fighter>
       </div>
       <div className="verdict" aria-live="polite">
         {cut === 0 && (
-          <h2 className="text-balance !text-xl">“{taunt}”</h2>
+          <h2 className="text-balance">“{taunt}”</h2>
         )}
         {cut === 1 && <h2>{c.roll}</h2>}
         {cut === 2 && <h2>{c.luck}</h2>}
         {done && (
           <>
             <h2 className="stamp">{won ? c.success : c.fail}</h2>
-            <p>
-              <b className="text-primary">{c.news}</b>{" "}
+            <p className="text-balance">
+              <b className="text-seal">{c.news}</b>{" "}
               <Headline
                 challenger={challenger.player}
                 king={ruler.player}
@@ -176,7 +184,8 @@ function MeterSteps({ cut }: { cut: number }) {
         <i
           key={i}
           className={
-            "size-2 rotate-45 border " + (i <= cut ? "bg-foreground" : "")
+            "h-2 rounded-full " +
+            (i === cut ? "w-6 bg-foreground" : "w-2 bg-border")
           }
         />
       ))}
@@ -186,15 +195,14 @@ function MeterSteps({ cut }: { cut: number }) {
 export function First({ go, match }: { go: Go; match: Match }) {
   const { king: winner, rows, rerolls } = firstDuel(match);
   return (
-    <div className="screen result popup">
-      <header>
-        <h1>
-          <span className="text-primary">{c.news}</span> {c.first}
-        </h1>
-        <Rule />
-      </header>
+    <div className="screen popup">
+      <h1>
+        <span className="text-seal">{c.news}</span> {c.first}
+      </h1>
       <div>
-        <Art size={fit(11, 18)}>{king(winner.kind)}</Art>
+        <div className="flex justify-center">
+          <Portrait kind={winner.kind} king size={fit(84, 168)} />
+        </div>
         <h2>
           {c.founder} {winner.name}
         </h2>
@@ -206,27 +214,31 @@ export function First({ go, match }: { go: Go; match: Match }) {
           {rerolls.map((round) => round.join(` ${c.versus} `)).join(" → ")}
         </p>
       )}
-      <table className="w-full bg-card">
+      <table className="w-full tabular-nums">
         <thead>
           <tr>
             {[c.rank, c.name, c.base, c.luck, c.sum].map((s) => (
-              <th key={s}>{s}</th>
+              <th key={s} className="note">
+                {s}
+              </th>
             ))}
             <th aria-hidden />
           </tr>
         </thead>
         <tbody>
           {rows.map(({ rank, player, luck, total, king }) => (
-            <tr key={player.id}>
+            <tr key={player.id} className={king ? "font-bold" : ""}>
               <td>{rank}</td>
               <td className="break-all">{player.name}</td>
               <td>{player.score}</td>
-              <td>+{luck}</td>
+              <td>
+                <span className="talisman inline-block w-9">+{luck}</span>
+              </td>
               <td>
                 <b>{total}</b>
               </td>
-              <td className="whitespace-nowrap text-xs">
-                {king && <b className="text-primary">{c.crown} </b>}
+              <td className="w-20 whitespace-nowrap text-left text-xs">
+                {king && <b className="text-seal">{c.crown} </b>}
                 {luckLevel(luck) !== 1 && c.levels[luckLevel(luck)]}
               </td>
             </tr>
@@ -278,15 +290,20 @@ export function Final({
     alone = longest === winner,
     last = timeline.events.length - 1;
   return (
-    <div className="screen result popup">
+    <div className="screen popup">
       <Heading>
         {`${c.final} : ${started.getMonth() + 1}월 ${started.getDate()}일 편`}
       </Heading>
-      <section className="scene">
-        <div className="bubble">{c.innocent}</div>
-        <Art size={fit(10, 19)} label={winner.player.kind}>
-          {king(winner.player.kind, "WIN ")}
-        </Art>
+      <section>
+        <div className="bubble king">{c.innocent}</div>
+        <div className="flex justify-center">
+          <Portrait
+            kind={winner.player.kind}
+            king
+            size={fit(84, 176)}
+            label={winner.player.kind}
+          />
+        </div>
         <h2>
           {c.last} {winner.player.name}
         </h2>
@@ -309,7 +326,7 @@ export function Final({
         )}
       </section>
       {!alone && (
-        <section className="longest">
+        <section>
           <p className="note">{c.long}</p>
           <h2>
             {longest.player.name} {fullDuration(longest.time)}
@@ -317,17 +334,17 @@ export function Final({
           <p>{c.nothing}</p>
         </section>
       )}
-      <section>
+      <section className="mx-auto w-full max-w-72 text-left">
         <h3>{c.history}</h3>
         {timeline.events.map((event, i) => (
           <Fragment key={event.id}>
             {i === last && timeline.hidden > 0 && (
-              <p className="event pl-16">
+              <p className="event pl-14">
                 {c.besides} {timeline.hidden}건
               </p>
             )}
-            <p className="event flex">
-              <b className="w-16 shrink-0 tabular-nums">{clock(event.at)}</b>
+            <p className="event">
+              <b className="w-14 shrink-0 tabular-nums">{clock(event.at)}</b>
               {event.type !== "ended" && `${nameOf(event)} `}
               {c.events[event.type]}
             </p>
@@ -341,7 +358,7 @@ export function Final({
         </p>
       )}
       <footer>
-        {/* 예시 친구가 있던 판만 바로 다시 시작한다. 실제 판의 잠금은 5-7에서 만든다 */}
+        {/* 예시 친구가 있던 판만 바로 다시 시작한다. 실제 판의 잠금은 7-7에서 만든다 */}
         {match.game.demo && (
           <button className="primary" onClick={restart}>
             {c.new}

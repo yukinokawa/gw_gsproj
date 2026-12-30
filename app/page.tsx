@@ -1,7 +1,6 @@
 "use client";
 import { useState, useCallback } from "react";
-import { IdCard } from "lucide-react";
-import { drawCard, makeCard } from "@/lib/game/cards";
+import { drawCard, makeCard, type Kind } from "@/lib/game/cards";
 import { coup, startGame } from "@/lib/game/duel";
 import { endGame } from "@/lib/game/final";
 import { pardon } from "@/lib/game/pardon";
@@ -10,8 +9,7 @@ import { createSession } from "@/lib/game/session";
 import { memoryStore } from "@/lib/game/store";
 import type { Card as CardData, Match } from "@/lib/game/types";
 import { c, readings, type Screen, type Go } from "./copy";
-import { faces, king } from "./art";
-import { Art, Rule } from "./shared";
+import { AnyKing, Avatar } from "./art";
 import { Form, Card } from "./cards";
 import { analyze } from "./photo";
 import { Board, Lobby } from "./board";
@@ -19,45 +17,46 @@ import { First, Duel, Final } from "./results";
 
 const { play, reset } = createSession(memoryStore());
 
+/** 답글을 다는 신하들. 문구는 copy.ts의 replies와 순서가 같다. */
+const courtiers: Kind[] = [
+  "잠행 중인 암행어사",
+  "눈치 백단 내관",
+  "말만 앞선 선비",
+];
+
 function Home({ go }: { go: Go }) {
   return (
     <div className="screen home">
-      <header>
-        <h1>
+      <header className="pt-4">
+        <h1 className="max-w-[5.5em]">
           {c.title}
-          <span className="seal" aria-hidden>
+          <span className="seal ml-2 align-middle" aria-hidden>
             {c.king}
           </span>
         </h1>
-        <p className="font-serif font-bold">{c.sub}</p>
+        <p className="mt-2 text-muted">{c.sub}</p>
       </header>
-      <section className="stage">
-        <div className="bubble">{c.ask}</div>
-        <Art size={26} label={c.king}>
-          {king()}
-        </Art>
-        <div className="chat">
-          {faces.map((face, i) => (
+      <section>
+        <div className="bubble king">{c.ask}</div>
+        <div className="flex justify-center">
+          <AnyKing size={164} label={c.king} />
+        </div>
+        <div className="stack mt-4">
+          {courtiers.map((kind, i) => (
             <div
               className="reply"
-              key={face}
+              key={kind}
               style={{ animationDelay: `${(i + 1) * 0.5}s` }}
             >
-              <Art>{face}</Art>
-              <span>{c.replies[i]}</span>
+              <Avatar kind={kind} size={40} />
+              <span className="bubble">{c.replies[i]}</span>
             </div>
           ))}
         </div>
       </section>
-      <div>
-        <Rule />
-        <p className="mx-auto max-w-72 text-balance leading-relaxed">
-          {c.desc}
-        </p>
-      </div>
       <footer className="stack">
+        <p className="mb-2 text-pretty">{c.desc}</p>
         <button className="primary" onClick={() => go("form")}>
-          <IdCard />
           {c.make}
         </button>
       </footer>
@@ -185,8 +184,6 @@ export default function Page() {
     }
   }
   return (
-    <main key={route.visit} className="ornament">
-      {render()}
-    </main>
+    <main key={route.visit}>{render()}</main>
   );
 }

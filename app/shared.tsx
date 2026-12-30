@@ -1,31 +1,7 @@
 import { ChevronLeft } from "lucide-react";
 import { c } from "./copy";
-export function Art({
-  children,
-  size = 18,
-  label,
-}: {
-  children: string;
-  /** 픽셀 수, 또는 화면 높이에 맞춰 바뀌는 CSS 값 */
-  size?: number | string;
-  label?: string;
-}) {
-  return (
-    <>
-      <pre aria-hidden="true" className="font-mono" style={{ fontSize: size }}>
-        {children}
-      </pre>
-      {label && <span className="sr-only">{label}</span>}
-    </>
-  );
-}
-export function Rule() {
-  return (
-    <div className="rule" aria-hidden>
-      <i />
-    </div>
-  );
-}
+
+/** 일하는 화면의 제목. 뒤로 버튼은 제목 위에 둔다. */
 export function Heading({
   children,
   back,
@@ -34,18 +10,18 @@ export function Heading({
   back?: () => void;
 }) {
   return (
-    <header className="relative">
+    <header>
       {back && (
         <button
+          type="button"
           aria-label={c.back}
-          className="plain absolute left-0 top-0 w-10"
+          className="plain -ml-3 w-11"
           onClick={back}
         >
           <ChevronLeft />
         </button>
       )}
       <h1>{children}</h1>
-      <Rule />
     </header>
   );
 }
@@ -56,8 +32,8 @@ export function Meter({ value, max = 5 }: { value: number; max?: number }) {
         <span
           key={i}
           className={
-            "h-3 flex-1 border border-muted " +
-            (i < value ? "bg-foreground" : "")
+            "h-2 flex-1 rounded-full " +
+            (i < value ? "bg-foreground" : "bg-fill")
           }
         />
       ))}

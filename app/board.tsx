@@ -6,11 +6,11 @@ import {
 } from "@/lib/game/room";
 import { boardOf, duration } from "@/lib/game/board";
 import type { Match, Player } from "@/lib/game/types";
-import { arts, island, king } from "./art";
+import { Avatar, Island, Portrait } from "./art";
 import { chronicle } from "./chronicle";
 import { prepareCoup } from "./coup";
 import { c, type Go } from "./copy";
-import { Art, Heading, Meter } from "./shared";
+import { Heading, Meter } from "./shared";
 export function Lobby({
   go,
   match,
@@ -30,7 +30,7 @@ export function Lobby({
     <div className="screen">
       <Heading back={() => go("card")}>{c.room}</Heading>
       <div className="flex items-center gap-4">
-        <b>
+        <b className="tabular-nums">
           {c.count} {players.length} / {MAX_PLAYERS}
         </b>
         <Meter value={players.length} max={MAX_PLAYERS} />
@@ -38,13 +38,13 @@ export function Lobby({
       <ul>
         {players.map((player) => (
           <li className="row" key={player.id}>
-            <Art>{arts[player.kind].face}</Art>
-            <b>{player.name}</b>
+            <Avatar kind={player.kind} />
+            <b className="font-semibold">{player.name}</b>
             {player.host ? (
-              <span className="ml-auto px-3">{c.host}</span>
+              <span className="note ml-auto w-16 text-center">{c.host}</span>
             ) : (
               <button
-                className="plain ml-auto px-3"
+                className="mini"
                 aria-label={`${player.name} ${c.remove}`}
                 onClick={() => remove(player.id)}
               >
@@ -53,7 +53,7 @@ export function Lobby({
             )}
           </li>
         ))}
-        {!full && <li className="note py-3">{c.empty}</li>}
+        {!full && <li className="row note">{c.empty}</li>}
       </ul>
       <div>
         <button disabled={full} onClick={fill}>
@@ -61,12 +61,12 @@ export function Lobby({
         </button>
         <p className="note mt-2">{c.demo}</p>
       </div>
-      <p className="note text-balance">{c.lock}</p>
       <footer>
+        <p className="note mb-3 text-pretty">{c.lock}</p>
         <button className="primary" disabled={!canStart(match)} onClick={start}>
           {c.start}
         </button>
-        <p className="mt-2 text-balance" aria-live="polite">
+        <p className="note mt-2 text-center text-balance" aria-live="polite">
           {players.length < MIN_PLAYERS ? c.few : full ? c.full : c.hint}
         </p>
       </footer>
@@ -88,22 +88,25 @@ function Confirm({
   }, []);
   return (
     <dialog ref={ref} onCancel={close} aria-labelledby="question">
-      <div className="stack">
-        <h2 id="question">{about === "end" ? c.endQ : about.name + c.confirm}</h2>
+      <div className="px-1.5">
+        <h2 id="question">
+          {about === "end" ? c.endQ : about.name + c.confirm}
+        </h2>
         {about !== "end" && (
           <>
-            <p>{c.warning}</p>
-            <Art size={25}>{String.raw`(>_<)9`}</Art>
-            <p>{c.guts}</p>
+            <p className="mt-2 text-balance text-base">{c.warning}</p>
+            <div className="mt-4 flex items-center gap-3">
+              <Portrait kind={about.kind} size={72} />
+              <p className="font-serif font-bold">{c.guts}</p>
+            </div>
           </>
         )}
-        <button
-          className="primary"
-          onClick={confirm}
-        >
+      </div>
+      <div className="mt-6 flex gap-2">
+        <button onClick={close}>{c.cancel}</button>
+        <button className="danger" onClick={confirm}>
           {about === "end" ? c.end : c.begin}
         </button>
-        <button onClick={close}>{c.cancel}</button>
       </div>
     </dialog>
   );
@@ -117,7 +120,7 @@ function Reign({ since }: { since: number }) {
   }, []);
   const passed = now - since;
   return (
-    <p>
+    <p className="note">
       {passed < 60_000
         ? c.enthroned
         : `${c.reign} ${duration(passed)}${c.reigning}`}
@@ -145,16 +148,17 @@ export function Board({
     return () => clearTimeout(t);
   }, [thanks]);
   return (
-    <div className="screen board">
-      <section className="scene">
-        <Art size={19} label={ruler.kind}>
-          {king(ruler.kind)}
-        </Art>
-        <h1>{ruler.name}</h1>
-        <b>
-          {c.score} {ruler.score}
-        </b>
-        <Reign since={kingSince} />
+    <div className="screen">
+      <section className="paper flex items-center gap-4 p-4">
+        <Portrait kind={ruler.kind} king size={128} label={ruler.kind} />
+        <div className="min-w-0">
+          <p className="font-semibold text-seal">{c.king}</p>
+          <h1 className="break-all">{ruler.name}</h1>
+          <p className="tabular-nums">
+            {c.score} <b>{ruler.score}</b>
+          </p>
+          <Reign since={kingSince} />
+        </div>
       </section>
       <section>
         <h3>
@@ -162,15 +166,15 @@ export function Board({
         </h3>
         {challengers.map((player) => (
           <div className="row" key={player.id}>
-            <Art label={player.kind}>{arts[player.kind].face}</Art>
-            <b>{player.name}</b>
-            <span>
+            <Avatar kind={player.kind} label={player.kind} />
+            <b className="font-semibold">{player.name}</b>
+            <span className="note tabular-nums">
               {player.score}
               {c.point}
             </span>
             {!player.coupUsed && (
               <button
-                className="mini"
+                className="mini coup"
                 aria-label={`${player.name} ${c.coup}`}
                 onClick={() => {
                   prepareCoup(player, ruler);
@@ -189,10 +193,10 @@ export function Board({
         </h3>
         {watchers.map((player) => (
           <div className="row" key={player.id}>
-            <Art label={player.kind}>{arts[player.kind].face}</Art>
-            <b>{player.name}</b>
+            <Avatar kind={player.kind} label={player.kind} />
+            <b className="font-semibold">{player.name}</b>
             {player.wasKing && (
-              <span className="ml-auto text-right">
+              <span className="ml-auto text-right text-base">
                 <span className="note block">{c.past}</span>“{c.old}”
               </span>
             )}
@@ -204,10 +208,10 @@ export function Board({
           {c.island} {exiles.length}
         </h3>
         {exiles.map((player) => (
-          <div className="row py-2" key={player.id}>
-            <Art size={15}>{island}</Art>
+          <div className="row" key={player.id}>
+            <Island size={56} />
             <div>
-              {player.name}
+              <b className="font-semibold">{player.name}</b>
               <p className="note">{c.wifi}</p>
             </div>
             <button
@@ -225,7 +229,7 @@ export function Board({
       </section>
       <footer>
         <button
-          className="plain note mx-auto underline"
+          className="plain note mx-auto px-3 underline underline-offset-4"
           onClick={() => {
             chronicle(match);
             show("end");

@@ -7,6 +7,9 @@
 | [PRD.md](PRD.md) | 기능(F-01~F-29), 수용 기준, 규칙, 확정한 값. **내용이 서로 다르면 PRD를 따른다** |
 | [MVP_PLAN.md](MVP_PLAN.md) | MVP 기획서. 배경, 게임 규칙, 만들 범위와 순서, 완성 기준. PRD에 맞춰 고친 곳은 PRD 부록 A에 있다 |
 | [SCREEN_SPEC.md](SCREEN_SPEC.md) | 화면기획서. 화면 구성과 문구. PRD에 맞춰 고친 곳은 PRD 부록 A에 있다 |
+| [DESIGN.md](DESIGN.md) | 앱의 모양. 색, 글꼴, 요소, 그림, 화면별 배치 |
+| [TONE_AND_MANNER.html](TONE_AND_MANNER.html) | DESIGN.md를 한눈에 보는 톤앤매너 페이지. 내용이 다르면 DESIGN.md를 따른다 |
+| [REF_DESIGN.md](REF_DESIGN.md) | 디자인을 정할 때 참고한 토스 문서. 우리 앱의 기준은 아니다 |
 | [DEV_PLAN.md](DEV_PLAN.md) | 개발 계획. 스프린트와 페이즈 순서, 눈으로 확인하는 방법, 완료 체크 |
 | [logs/](logs/) | 날짜별 작업 로그 |
 

@@ -1,6 +1,5 @@
 import "@fontsource/gowun-batang/700.css";
 import "@fontsource-variable/noto-sans-kr";
-import "@fontsource/nanum-gothic-coding/latin-700.css";
 import "./globals.css";
 import { c } from "./copy";
 export const metadata = { title: c.title, description: c.desc };
