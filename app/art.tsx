@@ -6,7 +6,7 @@ const ink = "#1F1B16",
   paper = "#FFFBF1",
   red = "#B3261E",
   gold = "#C4922E",
-  blue = "#234FA8";
+  blue = "#4F7396";
 
 type Size = number | string;
 type Drawn = { size?: Size; label?: string };
