@@ -2,8 +2,7 @@
 
 > 단톡방 왕조, 수명 하루
 
-이미지 한 장을 올리면 AI가 관상 카드를 만들고, 그 카드로 왕 자리를 뺏고 뺏기는 모바일 웹 게임입니다. 기획부터 배포까지 3일 동안 혼자 진행했습니다. 코드는 주로 AI 개발 도구 Claude Code로 작성했고, 저는 규칙과 기술을 결정하고 결과를 확인했습니다.
-
+이미지 한 장을 올리면 AI가 관상 카드를 만들고, 그 카드로 왕 자리를 뺏고 뺏기는 웹 게임입니다. 혼자서 기획부터 배포까지 3일 동안 진행했습니다.
 **링크:** https://joseon-vercel.vercel.app
 
 **체험용 그림:** [웃는 얼굴](scripts/test-images/smile-v-spoon.jpg), [놀란 얼굴](scripts/test-images/surprise-chin-coffee.jpg), [찡그린 얼굴](scripts/test-images/frown-arms-glasses.jpg) 중 하나를 내려받아 올리면 바로 해 볼 수 있습니다.
