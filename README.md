@@ -134,8 +134,8 @@ docs/             기획, 디자인, 작업 로그
 [Node.js](https://nodejs.org) 24와 [pnpm](https://pnpm.io)을 권장합니다. Node.js 22.24에서도 설치, 테스트, 빌드를 확인했습니다.
 
 ```bash
-git clone https://github.com/yukinokawa/joseon-vercel.git
-cd joseon-vercel
+git clone https://github.com/yukinokawa/the-king-of-Joseon.git
+cd the-king-of-Joseon
 pnpm install
 pnpm dev               # http://localhost:3000
 ```
